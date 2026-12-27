@@ -1,0 +1,270 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const number = (x, precision = 2) => Number.isFinite(x)
+  ? x.toLocaleString('en-US', { maximumFractionDigits: precision }) : '—';
+const local = (x, precision = 2) => Number.isFinite(x)
+  ? x.toLocaleString('fa-IR', { maximumFractionDigits: precision }) : '—';
+const escapeHtml = x => String(x ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mono = x => '<bdi dir="ltr">' + escapeHtml(x) + '</bdi>';
+const time = x => x && Number.isFinite(Date.parse(x))
+  ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(new Date(x))
+  : '—';
+const freshness = { EOD: 'روزانه', LIVE: 'لحظه‌ای', LAST: 'آخرین معامله', DLY: 'تأخیری', STALE: 'کهنه', SNAP: 'برش تاریخی', MAN: 'دستی', NA: 'ناموجود' };
+const modes = { hold: 'متوقف', watch: 'احتیاط', model: 'دارای شواهد آزمون' };
+const headlines = { westmetall: 'Westmetall · لندن', sina_lme: 'Sina · لندن', shfe: 'Sina / Eastmoney · شانگهای', ecb: 'ECB · نرخ ارز', http: 'API سفارشی', csv: 'ورود فایل' };
+
+let report;
+let selected = 'LME_CASH';
+let busy = false;
+
+function table(headers, rows) {
+  return '<table><thead><tr>' + headers.map(h => '<th scope="col">' + escapeHtml(h) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map(cell => '<td>' + cell + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table>';
+}
+
+function chart(card, forecast) {
+  const plot = $('plot');
+  const points = card?.series.slice(-70) || [];
+  if (points.length < 2) {
+    plot.innerHTML = '<div class="empty">تاریخچهٔ کافی برای نمودار موجود نیست.</div>';
+    $('plot-legend').textContent = '';
+    return;
+  }
+  const values = points.map(p => p.v);
+  if (forecast) values.push(forecast.p10, forecast.p90);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const pad = (hi - lo || Math.abs(hi) || 1) * .12;
+  const min = lo - pad;
+  const max = hi + pad;
+  const top = 15, bottom = 226, right = 608, left = 16;
+  const end = forecast ? right - 125 : right;
+  const x = i => left + (end - left) * i / (points.length - 1);
+  const y = v => bottom - (v - min) / (max - min) * (bottom - top);
+  const path = points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+  const last = points.at(-1);
+  const grid = Array.from({ length: 5 }, (_, i) => {
+    const v = min + (max - min) * i / 4;
+    return '<line x1="' + left + '" x2="' + right + '" y1="' + y(v) + '" y2="' + y(v) +
+      '" stroke="var(--grid)"/><text x="620" y="' + (y(v) + 4) + '">' + number(v) + '</text>';
+  }).join('');
+  const fan = !forecast ? '' : '<path d="M' + end + ' ' + y(last.v) + ' L' + right + ' ' +
+    y(forecast.p10) + ' V' + y(forecast.p90) + ' Z" fill="var(--accent)" opacity=".23"/>' +
+    '<path d="M' + end + ' ' + y(last.v) + ' L' + right + ' ' + y(forecast.p50) +
+    '" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>';
+  plot.setAttribute('aria-label', 'تاریخچهٔ ' + card.label + (forecast ? ' همراه با بازهٔ پیش‌بینی' : ''));
+  plot.innerHTML = '<svg viewBox="0 0 680 267" aria-hidden="true"><defs><linearGradient id="area" x2="0" y2="1" gradientUnits="objectBoundingBox">' +
+    '<stop stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
+    '<g fill="var(--muted)" font-size="13" font-family="Vazirmatn">' + grid +
+    '<text x="' + left + '" y="252">' + escapeHtml(points[0].date) + '</text>' +
+    '<text x="' + end + '" y="252" text-anchor="end">' + escapeHtml(last.date) + '</text>' +
+    (forecast ? '<text x="' + right + '" y="252" text-anchor="end">+' + forecast.h + ' جلسه</text>' : '') +
+    '</g><path d="' + path + ' L' + end + ' ' + bottom + ' H' + left + ' Z" fill="url(#area)"/>' +
+    '<path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>' +
+    fan + '<circle cx="' + end + '" cy="' + y(last.v) + '" r="4" fill="var(--accent)"/></svg>';
+  $('plot-legend').innerHTML = '<span>تاریخچهٔ روزانه</span>' + (forecast ? '<span class="band">بازهٔ P10–P90</span>' : '');
+}
+
+function renderMarkets() {
+  const h = Number($('horizon').value);
+  const cards = report.cards;
+  const card = cards.find(c => c.id === selected) || cards[0];
+  const quote = card.value;
+  const button = (c, extra) =>
+    '<button type="button" data-id="' + escapeHtml(c.id) + '" aria-pressed="' + (selected === c.id) + '"' +
+    (extra ? ' class="tick">' + extra : '>' + escapeHtml(c.id)) + '</button>';
+  $('market').innerHTML = cards.map(c => {
+    const change = c.stats?.d5;
+    return button(c, '<span class="tick-name">' + escapeHtml(c.label) + '</span><span class="value">' + mono(number(c.value?.v)) +
+      '</span><small>' + mono(c.value?.unit) + ' · <span class="' + (change >= 0 ? 'up' : 'down') + '">' +
+      (Number.isFinite(change) ? mono((change > 0 ? '+' : '') + number(change) + '%') : '—') + '</span> <span>۵ جلسه</span></small>');
+  }).join('');
+  $('market-select').innerHTML = cards.map(c => button(c)).join('');
+  $('chart-title').textContent = 'مسیر قیمت ' + card.label;
+  $('quote-line').innerHTML = '<b>' + mono(number(quote?.v)) + '</b> ' + mono(quote?.unit) + ' <small>' +
+    (quote ? mono(quote.src) + ' · ' + escapeHtml(freshness[quote.fresh] || quote.fresh) + ' · ' + escapeHtml(time(quote.ts)) : 'فاقد قیمت معتبر') +
+    (card.block ? ' · ' + escapeHtml(card.block) : '') + '</small>';
+  chart(card, card.outlook.find(o => o.h === h)?.forecast);
+  $('outlooks').innerHTML = table(['شاخص', 'صدک ۱۰ / میانه / صدک ۹۰', 'احتمال رشد', 'آزمون تاریخی', 'بازبینی'], cards.map(c => {
+    const o = c.outlook.find(x => x.h === h);
+    const f = o?.forecast, t = o?.test, r = o?.record;
+    const state = o?.mode || 'hold';
+    return [
+      '<b>' + escapeHtml(c.label) + '</b><small>' + mono(c.id) + '</small>',
+      f ? mono([f.p10, f.p50, f.p90].map(x => number(x)).join(' / ')) + ' ' + mono(f.unit) +
+        '<small>مبدأ ' + mono(f.origin) + ' · مبنا ' + mono(number(f.spot)) + '</small>' : '—',
+      f ? mono(number(f.probUp * 100, 1) + '%') : '—',
+      t?.n ? '<small>' + local(t.n) + ' آزمون · پوشش ' + local(t.coverage80, 1) + '٪</small>' +
+        '<small>خطا ' + local(t.mape, 1) + '٪ · ثبات ' + local(t.mapeRW, 1) + '٪</small>' +
+        (r?.n ? '<small>ثبت عملیاتی · ' + local(r.n) + ' نتیجه · پوشش ' + local(r.coverage, 1) + '٪</small>' : '') : 'شواهد ناکافی',
+      '<span class="tag ' + state + '">' + modes[state] + '</span><small>' + escapeHtml(o?.block || o?.reasons.join('، ') || '') +
+        '</small>' + (o?.stress ? '<small>تکرار جهش هم‌زمان · ' + mono(number(o.stress.price)) + '</small>' : ''),
+    ];
+  }));
+}
+
+function render() {
+  const r = report;
+  renderMarkets();
+  $('updated').textContent = 'آخرین ارزیابی · ' + time(r.generatedAt) + ' تهران';
+  $('runtime').textContent = r.persistent ? 'دوره‌ای · دفتر پایدار' : r.runtime === 'worker' ? 'هنگام درخواست · حافظهٔ موقت' : 'دوره‌ای · حافظهٔ موقت';
+  $('action').textContent = r.run.action;
+  $('steps').innerHTML = r.tasks.map(t => '<li><b>' + escapeHtml(t.title) + '</b><small>' + escapeHtml(t.detail) + '</small></li>').join('');
+  $('signals').innerHTML = r.signals.map(s => '<article><h3>' + escapeHtml(s.label) + '</h3><b>' +
+    mono(number(s.value?.v)) + '</b> ' + mono(s.unit) + '<small> · ' +
+    escapeHtml(s.value ? (freshness[s.value.fresh] || s.value.fresh) + ' · ' + s.value.ts.slice(0,10)
+      : s.missing.map(x => x.id).join('، ') || 'ناموجود') + '</small></article>').join('');
+  const c = r.contract;
+  $('contract').innerHTML = '<p><b>مبنای مرجع قرارداد</b> · فروش ' + mono(c.sellRef + ' / ' + c.qp.sell) +
+    ' · خرید ' + mono(c.buyRef) + (c.proxy ? ' <span class="tag watch">جانشین FOB</span>' : '') + '</p>' +
+    '<p>فروش برآوردی ' + mono(number(c.sell)) + ' · حاشیهٔ تبدیل ' + mono(number(c.gross)) +
+    ' · پس از هزینه‌ها ' + mono(number(c.net)) + ' <small dir="ltr">USD/t Al</small></p>' +
+    (c.gaps.length ? '<small>' + escapeHtml(c.gaps.join('، ')) + '</small>' : '') +
+    '<p><small>' + escapeHtml(c.inputs.map(x => x.id + ' / ' + x.src + ' / ' + x.ts.slice(0,10)).join(' · ')) + '</small></p>';
+  const london = r.cards.find(x => x.id === c.sellRef);
+  $('use-market').disabled = !Number.isFinite(c.sell) || !london || !!london.block;
+  const events = r.events.slice(0, 9);
+  $('event-list').innerHTML = events.length ? events.map(e => {
+    let link = '';
+    try {
+      const target = new URL(e.url);
+      if (['https:', 'http:'].includes(target.protocol)) link = ' <a href="' + escapeHtml(target.href) + '" target="_blank" rel="noopener noreferrer">متن خبر</a>';
+    } catch { /* no news URL */ }
+    const anomalies = e.anomalies.slice(0, 3).map(a => a.id + ' z=' + number(a.z, 1)).join(' · ');
+    return '<article class="event"><small>' + mono(e.date) + ' · ' + escapeHtml(e.src) + ' · نیازمند تأیید</small><b>' +
+      escapeHtml(e.title) + '</b><small>' + escapeHtml(e.categories.join('، ')) + '</small>' + link +
+      (anomalies ? '<p><small>هم‌زمانی با ' + mono(anomalies) + '</small></p>' : '') + '</article>';
+  }).join('') : '<p class="muted">خبر طبقه‌بندی‌شدهٔ اخیر در دسترس نیست.</p>';
+  $('runs').innerHTML = r.runs.slice(0, 8).map(run => '<li>' + escapeHtml(run.action) +
+    '<br><small>' + escapeHtml(time(run.at)) + (run.blocked.length ? ' · توقف ' + mono(run.blocked.join(', ')) : '') + '</small></li>').join('');
+  $('feeds').innerHTML = Object.entries(headlines).map(([id, label]) => {
+    const a = r.adapters?.[id];
+    return '<li>' + escapeHtml(label) + ' <span class="tag ' + (a?.state === 'ok' ? '' : 'hold') + '">' +
+      escapeHtml(({ ok: 'متصل', err: 'خطا', off: 'غیرفعال', idle: 'در انتظار' })[a?.state] || 'ناموجود') + '</span><br><small>' +
+      escapeHtml(time(a?.last)) + ' · ' + escapeHtml(a?.msg || '') + '</small></li>';
+  }).join('');
+  $('export').disabled = false;
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  $('refresh').disabled = true;
+  $('error').hidden = true;
+  try {
+    const response = await fetch('/api/agent/state', { cache:'no-store', signal:AbortSignal.timeout(35000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    report = await response.json();
+    render();
+  } catch {
+    $('error').hidden = false;
+    $('error').textContent = report ? 'به‌روزرسانی ناموفق بود. داده‌های نمایش‌داده‌شده مربوط به ارزیابی قبلی است.' :
+      'گزارش عامل دریافت نشد. وضعیت سرویس تحلیل را بررسی و دوباره تلاش کنید.';
+  } finally {
+    $('refresh').disabled = false;
+    busy = false;
+  }
+}
+
+for (const id of ['market', 'market-select']) {
+  $(id).addEventListener('click', event => {
+    const button = event.target.closest('button[data-id]');
+    if (!button || !report) return;
+    selected = button.dataset.id;
+    renderMarkets();
+    [...$(id).querySelectorAll('button')].find(b => b.dataset.id === selected)?.focus({ preventScroll:true });
+  });
+}
+$('horizon').addEventListener('change', () => { if (report) renderMarkets(); });
+$('refresh').addEventListener('click', refresh);
+$('export').disabled = true;
+$('export').addEventListener('click', () => {
+  if (!report) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type:'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'alx-agent-' + report.generatedAt.slice(0,10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+const fields = [
+  ['volume', 'حجم محصول (تن)', '', .01], ['sell', 'مرجع فروش (USD/t Al)', '', .01],
+  ['premium', 'پریمیوم فروش (USD/t Al)', '', -1e9], ['local', 'هزینه‌های ایران (IRR/t Al)', '', 0],
+  ['irrPerUsd', 'نرخ تسعیر (IRR/USD)', '', 1], ['other', 'سایر هزینه‌ها (USD/t Al)', '', 0],
+  ['rate', 'نرخ سالانهٔ مالی (%)', '', 0], ['shock', 'افت فرضی لندن (%)', '', 0],
+];
+const offerFields = [
+  ['name', 'تأمین‌کننده', '', null], ['fob', 'قیمت FOB (USD/t AO)', '', .01],
+  ['freight', 'هزینهٔ تحویل (USD/t AO)', '', 0], ['alpha', 'مصرف آلومینا (t/t Al)', '', 1],
+  ['days', 'دورهٔ مالی (روز)', '', 0],
+];
+function inputs(spec) {
+  return spec.map(([key, label, value, min]) => '<label>' + label + '<input name="' + key + '" required ' +
+    (min == null ? 'type="text" maxlength="80"' : 'type="number" step="any" min="' + min + '"') + ' value="' + value + '"></label>').join('');
+}
+$('assumptions').innerHTML = inputs(fields);
+$('use-market').disabled = true;
+$('use-market').addEventListener('click', () => {
+  if (Number.isFinite(report?.contract.sell)) {
+    $('offer-form').elements.sell.value = report.contract.sell.toFixed(2);
+    $('offer-result').textContent = '';
+  }
+});
+function offer(focus) {
+  const row = document.createElement('div');
+  row.className = 'supplier';
+  row.innerHTML = inputs(offerFields) + '<button type="button" class="remove">حذف پیشنهاد</button>';
+  row.querySelector('.remove').addEventListener('click', () => {
+    if ($('suppliers').children.length > 1) row.remove();
+    $('offer-result').textContent = '';
+    $('add-offer').disabled = false;
+    $('add-offer').focus();
+  });
+  $('suppliers').append(row);
+  if ($('suppliers').children.length >= 20) $('add-offer').disabled = true;
+  if (focus) row.querySelector('input').focus();
+}
+offer(false);
+offer(false);
+$('add-offer').addEventListener('click', () => offer(true));
+
+$('offer-form').addEventListener('input', () => { $('offer-result').textContent = ''; $('offer-error').hidden = true; });
+$('offer-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const read = el => Object.fromEntries([...el.querySelectorAll('input')].map(input =>
+    [input.name, input.type === 'number' ? input.valueAsNumber : input.value]));
+  const body = { ...read($('assumptions')), offers: [...$('suppliers').children].map(read) };
+  const submit = event.submitter;
+  submit.disabled = true;
+  $('offer-error').hidden = true;
+  try {
+    const response = await fetch('/api/agent/offers', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:AbortSignal.timeout(15000) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'پیشنهادها پردازش نشدند.');
+    $('offer-result').innerHTML = table(
+      ['تأمین‌کننده', 'آلومینای مورد نیاز (تن)', 'هزینهٔ تبدیل (USD/t Al)', 'حاشیه (USD/t Al)', 'حاشیه کل (USD)', 'فروش سربه‌سر (USD/t Al)', 'سقف FOB (USD/t AO)', 'حاشیه با شوک (USD/t Al)'],
+      data.rows.map(r => [escapeHtml(r.name), ...['tonnes','cost','margin','total','breakEven','maxFob','stressed'].map(k => mono(number(r[k])))]));
+  } catch(error) {
+    $('offer-error').hidden = false;
+    $('offer-error').textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+function theme(value) {
+  document.documentElement.dataset.theme = value;
+  $('theme').textContent = value === 'light' ? 'پوستهٔ تیره' : 'پوستهٔ روشن';
+}
+try { theme(localStorage.getItem('alxAgentTheme') === 'light' ? 'light' : 'dark'); } catch { theme('dark'); }
+$('theme').addEventListener('click', () => {
+  const value = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  theme(value);
+  try { localStorage.setItem('alxAgentTheme', value); } catch { /* theme stays in this tab */ }
+});
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);

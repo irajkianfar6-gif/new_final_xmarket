@@ -1,0 +1,25 @@
+/* Terminal presentation shared by Node and Worker deployments. */
+@font-face { font-family: Vazirmatn; src: url('/Vazirmatn.woff2') format('woff2'); font-style:normal; font-weight:100 900; font-display:swap; }
+body { font-family:Vazirmatn, Tahoma, sans-serif; }
+body > header { position:relative; border-bottom:1px solid var(--line,#46616c); }
+body > header .mast { display:flex; justify-content:space-between; align-items:center; gap:24px; padding-block:12px 20px; }
+body > header h1 { font-size:clamp(25px,4vw,42px); letter-spacing:-.04em; }
+body > header .mast p { max-width:75ch; line-height:1.9; }
+.terminal-agent {
+  display:inline-flex; align-items:center; text-decoration:none; justify-content:center; gap:8px;
+  min-height:44px; padding:8px 17px; border-radius:9px; font-weight:800; line-height:1.55;
+  color:var(--accentfg,#fff); background:var(--accent,#136951); border:1px solid var(--accent,#136951);
+  white-space:nowrap;
+}
+.terminal-agent:hover { filter:brightness(.9); }
+#stats.stats { grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr)); gap:8px; margin-block:14px; }
+#stats > * { border-radius:10px; }
+main.wrap > .tabs { padding:6px; gap:4px; border-radius:10px; }
+main.wrap > .tabs button { border-radius:7px; min-height:38px; }
+main.wrap .panel { border-radius:12px; }
+:where(button,a,select,input,summary):focus-visible { outline:2px solid var(--accent,#167c64); outline-offset:2px; }
+@media (max-width:600px) {
+  body > header .mast { align-items:flex-start; flex-direction:column; gap:10px; }
+  main.wrap > .tabs { overflow:auto; flex-wrap:nowrap; }
+  main.wrap > .tabs button { flex:none; }
+}
