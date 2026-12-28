@@ -100,7 +100,14 @@ interface Env {
   ALX_NEWSAPI_KEY?: string;
   ALX_NAVASAN_KEY?: string;
   ALX_JARVIS_KEY?: string;
+  ALX_JARVIS_KEY_2?: string;
+  ALX_JARVIS_KEY_3?: string;
+  ALX_JARVIS_KEY_4?: string;
   ALX_JARVIS_BASE_URL?: string;
+  ALX_FREEAI_KEY?: string;
+  ALX_FREEAI_BASE_URL?: string;
+  ALX_NOVITA_KEY?: string;
+  ALX_NOVITA_BASE_URL?: string;
   TAVILY_API_KEY?: string;
   FIRECRAWL_API_KEY?: string;
 }

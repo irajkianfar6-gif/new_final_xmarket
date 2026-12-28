@@ -21,6 +21,7 @@ import { computeRollingSentiment, scoreHeadlineSentiment } from './src/utils/sen
 import {
   AI_MODEL,
   INSIGHT_TASKS,
+  aiConfigured,
   aiTarget,
   buildAiInput,
   buildChartInput,
@@ -627,7 +628,14 @@ export function createGatewayServer(cfg: GatewayConfig) {
 
   const aiEnv = () => ({
     ALX_JARVIS_KEY: process.env.ALX_JARVIS_KEY || cfg.env?.ALX_JARVIS_KEY,
+    ALX_JARVIS_KEY_2: process.env.ALX_JARVIS_KEY_2 || cfg.env?.ALX_JARVIS_KEY_2,
+    ALX_JARVIS_KEY_3: process.env.ALX_JARVIS_KEY_3 || cfg.env?.ALX_JARVIS_KEY_3,
+    ALX_JARVIS_KEY_4: process.env.ALX_JARVIS_KEY_4 || cfg.env?.ALX_JARVIS_KEY_4,
     ALX_JARVIS_BASE_URL: process.env.ALX_JARVIS_BASE_URL || cfg.env?.ALX_JARVIS_BASE_URL,
+    ALX_FREEAI_KEY: process.env.ALX_FREEAI_KEY || cfg.env?.ALX_FREEAI_KEY,
+    ALX_FREEAI_BASE_URL: process.env.ALX_FREEAI_BASE_URL || cfg.env?.ALX_FREEAI_BASE_URL,
+    ALX_NOVITA_KEY: process.env.ALX_NOVITA_KEY || cfg.env?.ALX_NOVITA_KEY,
+    ALX_NOVITA_BASE_URL: process.env.ALX_NOVITA_BASE_URL || cfg.env?.ALX_NOVITA_BASE_URL,
   });
 
   const agentReport = () => {
@@ -881,7 +889,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
 
   app.get('/api/ai/status', (_req, res) => {
     const t = aiTarget(aiEnv());
-    res.json({ ok: Boolean(t.key), model: AI_MODEL, provider: t.base });
+    res.json({ ok: aiConfigured(aiEnv()), model: AI_MODEL, provider: t.base });
   });
 
   app.get('/api/ai/test', async (req, res) => {

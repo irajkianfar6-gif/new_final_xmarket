@@ -138,15 +138,6 @@
     '#alxCompare .cx-ai{margin-top:8px;padding:8px 10px;border:1px solid var(--line,#c9d7c9);border-radius:10px;background:var(--panel2,#edf2e7)}',
     '#alxCompare .cx-ai table{width:100%;border-collapse:collapse;font-size:11px;margin:5px 0}',
     '#alxCompare .cx-ai td,#alxCompare .cx-ai th{border:1px solid var(--line,#c9d7c9);padding:3px 6px;text-align:right}',
-    '#margin .alx-card{margin-top:12px}',
-    '#margin .alx-scn-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(120px,1.4fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:11.5px}',
-    '#margin .alx-scn-row input[type=range]{width:100%;accent-color:#0f8a5f;cursor:pointer}',
-    '#margin .alx-scn-row output{font-variant-numeric:tabular-nums;font-weight:700;min-width:72px;text-align:left;direction:ltr}',
-    '#margin .alx-scn-res{margin:8px 0;padding:7px 9px;border-radius:8px;border:1px dashed var(--line,#c9d7c9);background:var(--panel2,#edf2e7);font-size:11.5px;line-height:1.9}',
-    '#margin .alx-ma-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}',
-    '#margin .alx-ma-out{margin-top:7px}',
-    '#margin .alx-ma-out table{width:100%;border-collapse:collapse;font-size:11px;margin:5px 0}',
-    '#margin .alx-ma-out td,#margin .alx-ma-out th{border:1px solid var(--line,#c9d7c9);padding:3px 6px;text-align:right}',
     '#alxAiPanel .alx-brief-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
     '#alxAiPanel .alx-brief-actions button{font-size:10.5px;padding:2px 9px;border-radius:8px;border:1px solid var(--line,#c9d7c9);background:var(--panel2,#edf2e7);color:var(--text,#1f3c34);cursor:pointer;line-height:1.8}',
     '@media(max-width:600px){#alxAiFab{inset-inline-end:10px;bottom:12px;padding:9px 14px;font-size:12px}#alxAiPanel{inset-inline-end:6px;bottom:62px;width:calc(100vw - 12px);height:min(620px,calc(100vh - 80px))}}',
@@ -1687,7 +1678,6 @@
   var cmpSel = {};
   var whyBtnEl = null;
   var lastAnomalies = [];
-  var scnBase = null;
   var CMP_COLORS = ['#155f4e', '#c98a1b', '#2b7bb9', '#8e5aa8', '#b5562f', '#2f7d6b', '#7a8b2f', '#b03060'];
   var ANOM_TAGS = { jump: 'پرش قیمت', corr: 'شکست همبستگی', div: 'DIV واگرایی منابع' };
   var WF_LABELS = ['قیمت مرجع', 'پریمیوم/دیسکانت', 'مخارج فروش', 'آلومینا', 'برق', 'آند', 'سایر تولید', 'مالی', 'اعتبار جانبی', 'حاشیه'];
@@ -1962,257 +1952,6 @@
     });
   }
 
-  // ------------------------------------------------------------------ margin tab: scenario sliders + AI narratives
-  function faToEn(s) {
-    return String(s == null ? '' : s).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); }).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/[٬,]/g, '').replace(/−/g, '-');
-  }
-  function parseNum(s) { var v = parseFloat(faToEn(s)); return isFinite(v) ? v : null; }
-  function marginNumInputs() {
-    var host = document.getElementById('mgInputs');
-    return host ? Array.prototype.slice.call(host.querySelectorAll('input[type=number]')) : [];
-  }
-  function setModelInput(idx, val) {
-    var el = marginNumInputs()[idx];
-    if (!el) return false;
-    var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-    setter.call(el, String(val));
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-    return true;
-  }
-  function readMargin() {
-    var out = document.getElementById('mgOut'), text = out ? (out.innerText || '') : '';
-    var m = text.match(/حاشیهٔ پیش از مالیات[^+\-−\d]*([+\-−]?[\d,]+(?:\.\d+)?)/);
-    return m ? parseNum(m[1]) : null;
-  }
-  function readWaterfall() {
-    var host = document.getElementById('mgWater'), text = host ? (host.innerText || '').replace(/\u00a0/g, ' ') : '', out = [];
-    for (var i = 0; i < WF_LABELS.length; i++) {
-      var lab = WF_LABELS[i];
-      var re = new RegExp(lab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*([+\\-−]?[\\d,]+(?:\\.\\d+)?)');
-      var m = text.match(re);
-      if (m) { var v = parseNum(m[1]); if (v !== null) out.push({ label: lab, value: v }); }
-    }
-    return out;
-  }
-  function readSensRows() {
-    var host = document.getElementById('mgSens'), text = host ? (host.innerText || '') : '', lines = text.split(/\r?\n/), rows = [];
-    for (var i = 0; i < lines.length; i++) {
-      var ln = lines[i].replace(/\u00a0/g, ' ').trim();
-      if (!ln) continue;
-      var m = ln.match(/^(.+?)\s+([+\-−]?[\d.,]+)\s+([+\-−]?[\d.,]+)$/);
-      if (!m) continue;
-      var up = parseNum(m[2]), down = parseNum(m[3]);
-      if (up === null || down === null) continue;
-      var variable = m[1].trim();
-      if (/^(متغیر|افزایش|کاهش|حساسیت)/.test(variable)) continue;
-      rows.push({ variable: variable, up: up, down: down });
-    }
-    return rows;
-  }
-  function setInsightOut(box, reply, key) {
-    box.innerHTML = '';
-    var top = document.createElement('div');
-    top.appendChild(badgeStrip(key || '', null));
-    box.appendChild(top);
-    var d = document.createElement('div');
-    d.innerHTML = md(reply || '');
-    box.appendChild(d);
-  }
-  function injectMarginAi(root) {
-    var card = document.createElement('div');
-    card.id = 'alxMarginAi';
-    card.className = 'alx-card alx-smart';
-    card.innerHTML = '<div class="alx-ins-h"><b>هوش مصنوعی آبشار و حساسیت حاشیه (مدل زندهٔ F4)</b><span id="alxMaBadges"></span></div>' +
-      '<div class="alx-ma-actions"><button type="button" id="alxMaWaterBtn" class="primary">روایت AI از آبشار حاشیه</button>' +
-      '<button type="button" id="alxMaSensBtn">کدام متغیر بیشترین اثر را دارد؟</button></div>' +
-      '<div class="alx-ma-out" id="alxMaOut"><small>خروجی تحلیل هوش مصنوعی از همین اعداد زندهٔ مدل حاشیه این‌جا نمایش داده می‌شود.</small></div>';
-    root.appendChild(card);
-    var badges = card.querySelector('#alxMaBadges');
-    if (badges) badges.appendChild(badgeStrip('', null));
-    var out = card.querySelector('#alxMaOut');
-    var wb = card.querySelector('#alxMaWaterBtn'), sb = card.querySelector('#alxMaSensBtn');
-    wb.addEventListener('click', function () {
-      if (wb.disabled) return;
-      var comps = readWaterfall().filter(function (c) { return c.label !== 'حاشیه'; });
-      var margin = readMargin();
-      if (!comps.length) { out.innerHTML = '<small>اجزای آبشار حاشیه هنوز در صفحه آماده نیست.</small>'; return; }
-      wb.disabled = true;
-      out.innerHTML = '<small>در حال تحلیل آبشار حاشیه با ' + esc(AI_MODEL) + '…</small>';
-      api({ task: 'waterfall', components: comps, margin: margin, note: 'مدل زندهٔ F4 — تب حاشیهٔ ترمینال' }).then(function (j) {
-        setInsightOut(out, j.reply || '', 'lme_cash');
-      }).catch(function (err) {
-        out.innerHTML = '<small>' + esc(friendlyError(err.message)) + '</small>';
-      }).then(function () { wb.disabled = false; });
-    });
-    sb.addEventListener('click', function () {
-      if (sb.disabled) return;
-      var rows = readSensRows();
-      if (!rows.length) { out.innerHTML = '<small>جدول حساسیت هنوز در صفحه آماده نیست.</small>'; return; }
-      var big = rows.slice().sort(function (a, b) { return Math.max(Math.abs(b.up), Math.abs(b.down)) - Math.max(Math.abs(a.up), Math.abs(a.down)); })[0];
-      sb.disabled = true;
-      out.innerHTML = '<small>در حال تحلیل حساسیت با ' + esc(AI_MODEL) + '…</small>';
-      api({ task: 'sensitivity', rows: rows }).then(function (j) {
-        setInsightOut(out, (big ? '**بیشترین اثر مطلق در جدول زنده: ' + big.variable + ' (' + Math.max(Math.abs(big.up), Math.abs(big.down)) + ' USD/t)**\n\n' : '') + (j.reply || ''), 'lme_cash');
-      }).catch(function (err) {
-        out.innerHTML = '<small>' + esc(friendlyError(err.message)) + '</small>';
-      }).then(function () { sb.disabled = false; });
-    });
-  }
-  function injectScenario(root) {
-    var nums = marginNumInputs();
-    if (nums.length < 13) return;
-    var bench = parseNum(nums[0].value), fob = parseNum(nums[3].value), pw = parseNum(nums[12].value);
-    if (bench === null || fob === null || pw === null) return;
-    scnBase = { bench: bench, fob: fob, pw: pw, margin: readMargin() };
-    var card = document.createElement('div');
-    card.id = 'alxScenario';
-    card.className = 'alx-card alx-smart';
-    function rowHtml(key, label, unit, min, max, step, val) {
-      return '<div class="alx-scn-row"><label>' + esc(label) + '</label><input type="range" data-scn="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + esc(label) + '"><output data-scn-out="' + key + '">' + val + ' ' + esc(unit) + '</output></div>';
-    }
-    card.innerHTML = '<div class="alx-ins-h"><b>سناریوساز تعاملی حاشیهٔ ذوب (F4)</b><span id="alxScnBadges"></span></div>' +
-      '<small>اسلایدرها ورودی‌های واقعی مدل زندهٔ F4 را تغییر می‌دهند؛ حاشیه، آبشار و جدول حساسیت خود مدل بازمحاسبه می‌شوند.</small>' +
-      '<div id="alxScnSliders">' +
-      rowHtml('bench', 'قیمت آلومینیوم (LME نقدی)', 'USD/t', Math.round(bench * 0.75), Math.round(bench * 1.25), 5, bench) +
-      rowHtml('fob', 'قیمت آلومینا (FOB)', 'USD/t', Math.max(0, Math.round(fob * 0.5)), Math.round(fob * 1.6), 5, fob) +
-      rowHtml('pw', 'قیمت برق (انرژی)', 'USD/MWh', 0, Math.max(150, Math.round(pw * 2)), 1, pw) +
-      '</div>' +
-      '<div class="alx-scn-res" id="alxScnRes"></div>' +
-      '<div class="alx-scn-res" id="alxScnFx"><small>نرخ ارز زندهٔ USD/CNY: در حال دریافت…</small></div>' +
-      '<div class="alx-ma-actions"><button type="button" id="alxScnAiBtn" class="primary">توضیح AI نتیجه</button><button type="button" id="alxScnResetBtn">بازنشانی سناریو</button></div>' +
-      '<div class="alx-ma-out" id="alxScnOut"></div>';
-    root.appendChild(card);
-    var badges = card.querySelector('#alxScnBadges');
-    if (badges) badges.appendChild(badgeStrip('', null));
-    var res = card.querySelector('#alxScnRes'), out = card.querySelector('#alxScnOut');
-    var fxBox = card.querySelector('#alxScnFx');
-    var sliders = Array.prototype.slice.call(card.querySelectorAll('input[type=range]'));
-    var timer = 0;
-    function fmt(n) { return n === null || n === undefined || !isFinite(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
-    function refreshResult() {
-      var mNew = readMargin();
-      var mBase = scnBase ? scnBase.margin : null;
-      var diff = (mNew !== null && mBase !== null) ? mNew - mBase : null;
-      res.innerHTML = '<b>حاشیهٔ پایه:</b> ' + fmt(mBase) + ' USD/t · <b>حاشیهٔ سناریو:</b> ' + fmt(mNew) + ' USD/t' + (diff !== null ? ' · <b>تغییر:</b> ' + (diff > 0 ? '+' : '') + fmt(diff) + ' USD/t' : '');
-    }
-    function applySliders() {
-      var vals = {};
-      for (var i = 0; i < sliders.length; i++) {
-        var k = sliders[i].getAttribute('data-scn');
-        var v = Number(sliders[i].value);
-        vals[k] = v;
-        var o = card.querySelector('[data-scn-out="' + k + '"]');
-        if (o) o.textContent = fmt(v) + (k === 'bench' || k === 'fob' ? ' USD/t' : ' USD/MWh');
-      }
-      setModelInput(0, vals.bench);
-      setModelInput(3, vals.fob);
-      setModelInput(12, vals.pw);
-      setTimeout(refreshResult, 320);
-    }
-    for (var si = 0; si < sliders.length; si++) {
-      sliders[si].addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(applySliders, 180);
-      });
-    }
-    var resetBtn = card.querySelector('#alxScnResetBtn');
-    if (resetBtn) resetBtn.addEventListener('click', function () {
-      if (!scnBase) return;
-      var map = { bench: scnBase.bench, fob: scnBase.fob, pw: scnBase.pw };
-      for (var i = 0; i < sliders.length; i++) sliders[i].value = map[sliders[i].getAttribute('data-scn')];
-      applySliders();
-    });
-    var aiBtn = card.querySelector('#alxScnAiBtn');
-    if (aiBtn) aiBtn.addEventListener('click', function () {
-      if (aiBtn.disabled) return;
-      var mNew = readMargin();
-      if (mNew === null) { out.innerHTML = '<small>مقدار حاشیه از مدل خوانده نشد.</small>'; return; }
-      var vals = {};
-      for (var i = 0; i < sliders.length; i++) vals[sliders[i].getAttribute('data-scn')] = Number(sliders[i].value);
-      var inputs = [
-        { label: 'قیمت آلومینیوم (LME نقدی)', base: scnBase.bench, value: vals.bench, unit: 'USD/t' },
-        { label: 'قیمت آلومینا (FOB)', base: scnBase.fob, value: vals.fob, unit: 'USD/t' },
-        { label: 'قیمت برق (انرژی)', base: scnBase.pw, value: vals.pw, unit: 'USD/MWh' }
-      ];
-      var wf = readWaterfall().map(function (c) { return c.label + ': ' + c.value + ' USD/t'; }).join(' | ');
-      var sens = readSensRows().map(function (r) { return r.variable + ': +' + r.up + ' / ' + r.down + ' USD/t'; }).join(' | ');
-      aiBtn.disabled = true;
-      out.innerHTML = '<small>در حال تحلیل سناریو با ' + esc(AI_MODEL) + '…</small>';
-      api({ task: 'scenario', inputs: inputs, marginBase: scnBase.margin, marginNew: mNew, breakdown: wf, sensitivity: sens }).then(function (j) {
-        setInsightOut(out, j.reply || '', 'lme_cash');
-      }).catch(function (err) {
-        out.innerHTML = '<small>' + esc(friendlyError(err.message)) + '</small>';
-      }).then(function () { aiBtn.disabled = false; });
-    });
-    fetch('/api/snapshot', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (snap) {
-      var per = snap && snap.USDCNY;
-      if (!per) { fxBox.innerHTML = '<small>نرخ ارز زندهٔ USD/CNY در دادهٔ فعلی نیست · مدل F4 ورودی نرخ ارز ندارد.</small>'; return; }
-      var best = null;
-      for (var src in per) if (Object.prototype.hasOwnProperty.call(per, src)) {
-        var q = per[src];
-        if (!q || !isFinite(Number(q.v))) continue;
-        if (!best || (Date.parse(q.ts) || 0) > (Date.parse(best.ts) || 0)) best = { src: src, v: Number(q.v), ts: q.ts };
-      }
-      fxBox.innerHTML = best ? '<small>نرخ ارز زندهٔ USD/CNY: <b>' + esc(String(best.v)) + '</b> (منبع ' + esc(best.src) + ' · ' + esc(fmtAge(best.ts)) + ') · مدل F4 ورودی نرخ ارز ندارد، پس اسلایدر ارز در دسترس نیست.</small>' : '<small>نرخ ارز زندهٔ USD/CNY در دادهٔ فعلی نیست.</small>';
-    }).catch(function () {
-      fxBox.innerHTML = '<small>دریافت نرخ ارز زنده ناموفق بود · مدل F4 ورودی نرخ ارز ندارد.</small>';
-    });
-    refreshResult();
-  }
-  // Injects host AI tool buttons into the China prices and Insight Engine tabs.
-  function injectSectionAi(id, title, buttons) {
-    var root = document.getElementById(id);
-    if (!root) return;
-    var cardId = 'alxAiSec_' + id;
-    if (root.querySelector('#' + cardId)) return;
-    var card = document.createElement('div');
-    card.id = cardId;
-    card.className = 'alx-card alx-smart';
-    card.style.margin = '10px 0';
-    var h = document.createElement('div');
-    h.className = 'alx-ins-h';
-    var b = document.createElement('b');
-    b.textContent = title;
-    h.appendChild(b);
-    card.appendChild(h);
-    var bar = document.createElement('div');
-    bar.className = 'alx-ma-actions';
-    for (var i = 0; i < buttons.length; i++) {
-      (function (def) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = def.label;
-        if (def.primary) btn.className = 'primary';
-        btn.addEventListener('click', function () { def.run(); });
-        bar.appendChild(btn);
-      })(buttons[i]);
-    }
-    card.appendChild(bar);
-    root.insertBefore(card, root.firstChild ? root.firstChild.nextSibling : null);
-  }
-  function enhanceSections() {
-    injectSectionAi('china', 'دستیار هوشمند بازار چین', [
-      { label: 'تحلیل قیمت‌های چین با AI', primary: true, run: function () { runTask('chat', 'تحلیل هوشمند قیمت‌های تأییدشدهٔ چین', 'قیمت‌های تأییدشدهٔ شرکت‌ها و شاخص‌های چین را که در دادهٔ زمینه آمده تحلیل کن: روند قیمت آلومینا و آلومینیوم، مقایسه با شاخص‌های جهانی، محرک‌ها و پیامد آن برای بازار. فقط از داده‌های ارائه‌شده استفاده کن.'); } },
-      { label: 'خلاصهٔ روزانه', run: function () { runBrief('day'); } },
-      { label: 'نمودار هوشمند', run: function () { runViz('chart', 'نمودار هوشمند از داده‌های زنده', 'مقایسهٔ تغییر ۳۰ روزهٔ شاخص‌های متصل و مهم‌ترین یافته‌ها را به‌صورت نمودار نشان بده.'); } }
-    ]);
-    injectSectionAi('insight', 'دستیار هوشمند موتور تحلیل', [
-      { label: 'تفسیر چشم‌انداز با AI', primary: true, run: function () { runTask('chat', 'تفسیر خروجی موتور تحلیل', 'بر پایهٔ خروجی موتور تحلیل در دادهٔ زمینه (رژیم‌ها، سیگنال‌ها، پیش‌بینی‌ها، حاشیهٔ تبدیل و سناریوها) چشم‌انداز بازار، ریسک‌ها و موارد نیازمند پایش را تحلیل کن. فقط از اعداد ارائه‌شده استفاده کن.'); } },
-      { label: 'خلاصهٔ هفتگی', run: function () { runBrief('week'); } },
-      { label: 'نقشهٔ ذهنی', run: function () { runViz('mindmap', 'نقشهٔ ذهنی بازار آلومینیوم', 'تصویر کلی بازار آلومینیوم و محرک‌های اصلی آن را با داده‌های زنده و اخیر نشان بده.'); } }
-    ]);
-  }
-  function enhanceMargin() {
-    var root = document.getElementById('margin');
-    if (!root) return;
-    if (marginNumInputs().length < 13) return;
-    var ai = document.getElementById('alxMarginAi');
-    if (!ai || !root.contains(ai)) injectMarginAi(root);
-    var scn = document.getElementById('alxScenario');
-    if (!scn || !root.contains(scn)) injectScenario(root);
-  }
-
   // ------------------------------------------------------------------ daily / weekly automatic brief
   var BRIEF_KEY = 'alx.ai.briefs.v1';
   function saveBrief(entry) {
@@ -2327,10 +2066,9 @@
     enhanceFocus();
     enhanceFocusRows();
     enhanceWeiRows();
-    enhanceMargin();
     enhanceSections();
-    setInterval(function () { enhanceNews(); enhanceFocus(); enhanceFocusRows(); enhanceWeiRows(); enhanceMargin(); enhanceSections(); }, 4000);
-    setInterval(function () { loadAnomalies(); enhanceMargin(); }, 60000);
+    setInterval(function () { enhanceNews(); enhanceFocus(); enhanceFocusRows(); enhanceWeiRows(); enhanceSections(); }, 4000);
+    setInterval(function () { loadAnomalies(); }, 60000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObservers);

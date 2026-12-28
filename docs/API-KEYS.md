@@ -12,9 +12,16 @@
 | `ALX_NEWSAPI_KEY` | خبرهای آلومینیوم و آلومینا | https://newsapi.org/register | رایگان، ۱۰۰ درخواست در روز، فقط برای توسعه. |
 | `ALX_NAVASAN_KEY` | نرخ دلار بازار آزاد و حواله | https://t.me/navasan_contact_bot | رایگان، حدود ۱۲۰ درخواست در ماه. باید در ربات تلگرام ثبت‌نام کنید. |
 | `ALX_GATEWAY_TOKEN` | قفل داخلی درگاه برای داشبورد و REST | خودتان می‌سازید | یک رشتهٔ تصادفی طولانی. فروشنده ندارد. |
-| `ALX_JARVIS_KEY` | دستیار هوشمند، ترجمه و تحلیل خبر و تحلیل بازار (`/api/ai/chat` و `/api/ai/test`) | https://jarvisai.to | فقط Responses API با `stream: true`. مدل اصلی `gpt-6-astra` و در صورت خطای مدل، جایگزین `gpt-6.1-sol`. |
+| `ALX_JARVIS_KEY` | دستیار هوشمند، ترجمه و تحلیل خبر و تحلیل بازار (`/api/ai/chat` و `/api/ai/test`) | https://jarvisai.to | Responses API با `stream: true`، مدل `gpt-6-astra`. لینک اول زنجیرهٔ جایگزین. |
+| `ALX_JARVIS_KEY_2`، `ALX_JARVIS_KEY_3`، `ALX_JARVIS_KEY_4` | کلیدهای یدکی Jarvis | https://jarvisai.to | اختیاری. اگر کلید اصلی خطا داد، به ترتیب امتحان می‌شوند (مدل `gpt-6-astra`). |
+| `ALX_FREEAI_KEY` | جایگزین دوم هوش مصنوعی | https://api.freeaiapikey.com | Chat Completions، مدل `openai/gpt-6-sol`. |
+| `ALX_NOVITA_KEY` | جایگزین سوم هوش مصنوعی | https://api.novita.ai/v3/openai | Chat Completions، مدل `deepseek/deepseek-v4.1-flash-1214`. |
 | `TAVILY_API_KEY` | جست‌وجوی وب و استخراج متن با Tavily (خبر، شاخص‌ها، داده‌های شکاف پلتفرم) | https://app.tavily.com | کلید با `tvly-` شروع می‌شود. |
 | `FIRECRAWL_API_KEY` | جست‌وجو و استخراج صفحه با Firecrawl (خبر، قیمت شرکت‌ها، متن کامل منابع) | https://www.firecrawl.dev/app | کلید با `fc-` شروع می‌شود. |
+
+### زنجیرهٔ جایگزین هوش مصنوعی
+
+ترتیب تلاش در `src/ai.ts` (`aiAttempts`): `ALX_JARVIS_KEY` با `gpt-6-astra` ← `ALX_JARVIS_KEY_2` ← `ALX_JARVIS_KEY_3` ← `ALX_JARVIS_KEY_4` ← `ALX_FREEAI_KEY` با `openai/gpt-6-sol` ← `ALX_NOVITA_KEY` با `deepseek/deepseek-v4.1-flash-1214`. هر کلیدی که در Secrets نباشد رد می‌شود. اگر پاسخی از یک ارائه‌دهنده خطا داد، نوبت به ارائه‌دهندهٔ بعدی می‌رسد؛ مگر اینکه بخشی از پاسخ stream قبلاً برای کاربر فرستاده شده باشد.
 
 ### نحوهٔ استفاده
 

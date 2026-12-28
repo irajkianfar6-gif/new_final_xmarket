@@ -1,13 +1,34 @@
-// Shared client for the Jarvis AI provider (Responses API only, stream required).
+// Shared client for the AI providers. Primary is Jarvis (Responses API, stream required).
+// Fallbacks are spare Jarvis keys, then FreeAIAPikey and Novita (OpenAI chat completions).
 // Used by the Node gateway (server.ts) and the deployed Worker (sites/app.ts).
 import type { LiveAnomaly } from './insights.ts';
 
 export const AI_MODEL = 'gpt-6-astra';
-export const AI_FALLBACK_MODEL = 'gpt-6.1-sol';
+export const AI_FREEAI_MODEL = 'openai/gpt-6-sol';
+export const AI_NOVITA_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+
+const JARVIS_BASE_URL = 'https://jarvisai.to/v1';
+const FREEAI_BASE_URL = 'https://api.freeaiapikey.com/v1';
+const NOVITA_BASE_URL = 'https://api.novita.ai/v3/openai';
 
 export interface AiEnv {
   ALX_JARVIS_KEY?: string;
+  ALX_JARVIS_KEY_2?: string;
+  ALX_JARVIS_KEY_3?: string;
+  ALX_JARVIS_KEY_4?: string;
   ALX_JARVIS_BASE_URL?: string;
+  ALX_FREEAI_KEY?: string;
+  ALX_FREEAI_BASE_URL?: string;
+  ALX_NOVITA_KEY?: string;
+  ALX_NOVITA_BASE_URL?: string;
+}
+
+export interface AiAttempt {
+  provider: string;
+  key: string;
+  keyEnv: string;
+  model: string;
+  protocol: 'responses' | 'chat';
 }
 
 export interface JarvisResult {
@@ -48,8 +69,58 @@ export interface AiRequest {
 export function aiTarget(env: AiEnv): { key: string; base: string } {
   return {
     key: (env.ALX_JARVIS_KEY || '').trim(),
-    base: (env.ALX_JARVIS_BASE_URL || 'https://jarvisai.to/v1').replace(/\/+$/, ''),
+    base: (env.ALX_JARVIS_BASE_URL || JARVIS_BASE_URL).replace(/\/+$/, ''),
   };
+}
+
+function trimBase(value: string | undefined, fallback: string): string {
+  return (value || fallback).replace(/\/+$/, '');
+}
+
+// Ordered fallback chain: Jarvis gpt-6-astra (primary key, then spare keys),
+// then FreeAIAPikey gpt-6-sol, then Novita deepseek-v4.1-flash-1214.
+// Keys are read only from environment/Secrets; missing or duplicate entries are skipped.
+export function aiAttempts(env: AiEnv): AiAttempt[] {
+  const attempts: AiAttempt[] = [];
+  const seen = new Set<string>();
+  const add = (
+    provider: string,
+    rawKey: string | undefined,
+    keyEnv: string,
+    model: string,
+    protocol: AiAttempt['protocol'],
+  ) => {
+    const key = (rawKey || '').trim();
+    if (!key) return;
+    const id = `${provider}\n${key}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    attempts.push({ provider, key, keyEnv, model, protocol });
+  };
+  const jarvisBase = trimBase(env.ALX_JARVIS_BASE_URL, JARVIS_BASE_URL);
+  add(jarvisBase, env.ALX_JARVIS_KEY, 'ALX_JARVIS_KEY', AI_MODEL, 'responses');
+  add(jarvisBase, env.ALX_JARVIS_KEY_2, 'ALX_JARVIS_KEY_2', AI_MODEL, 'responses');
+  add(jarvisBase, env.ALX_JARVIS_KEY_3, 'ALX_JARVIS_KEY_3', AI_MODEL, 'responses');
+  add(jarvisBase, env.ALX_JARVIS_KEY_4, 'ALX_JARVIS_KEY_4', AI_MODEL, 'responses');
+  add(
+    trimBase(env.ALX_FREEAI_BASE_URL, FREEAI_BASE_URL),
+    env.ALX_FREEAI_KEY,
+    'ALX_FREEAI_KEY',
+    AI_FREEAI_MODEL,
+    'chat',
+  );
+  add(
+    trimBase(env.ALX_NOVITA_BASE_URL, NOVITA_BASE_URL),
+    env.ALX_NOVITA_KEY,
+    'ALX_NOVITA_KEY',
+    AI_NOVITA_MODEL,
+    'chat',
+  );
+  return attempts;
+}
+
+export function aiConfigured(env: AiEnv): boolean {
+  return aiAttempts(env).length > 0;
 }
 
 interface StreamOutcome {
@@ -149,29 +220,124 @@ async function callResponses(
   return { ok: true, status: 200, reply: reply.trim() };
 }
 
-function shouldFallback(status: number, error: string): boolean {
-  if (status === 401 || status === 403 || status === 429) return false;
-  if (status === 400 || status === 404 || status === 409 || status === 503 || status === 502 || status === 500) return true;
-  return /paused|unavailable|not found|unsupported|does not exist|no available|overload|try again|switch/i.test(error);
+async function readHttpError(r: Response): Promise<string> {
+  const text = await r.text();
+  let detail = text.slice(0, 500);
+  try {
+    const j = JSON.parse(text) as { error?: { message?: string } };
+    if (j?.error?.message) detail = j.error.message;
+  } catch {
+    // keep raw text
+  }
+  return detail;
 }
 
-// Calls the Responses API with gpt-6-astra and falls back to gpt-6.1-sol if the
-// requested model is paused or rejected upstream. Deltas are forwarded when onDelta is set.
+function feedChatSseLine(acc: SseAccum, line: string, onDelta?: (delta: string) => void): void {
+  const t = line.trim();
+  if (!t.startsWith('data:')) return;
+  const data = t.slice(5).trim();
+  if (!data || data === '[DONE]') return;
+  try {
+    const ev = JSON.parse(data) as {
+      choices?: Array<{ delta?: { content?: string }; message?: { content?: string } }>;
+      error?: { message?: string };
+    };
+    const choice = ev.choices?.[0];
+    const delta = choice?.delta?.content;
+    if (typeof delta === 'string' && delta) {
+      acc.reply += delta;
+      if (onDelta) onDelta(delta);
+    } else if (typeof choice?.message?.content === 'string' && choice.message.content) {
+      acc.doneText += choice.message.content;
+    } else if (ev.error?.message) {
+      acc.streamError = ev.error.message;
+    }
+  } catch {
+    // ignore non-JSON SSE lines
+  }
+}
+
+// OpenAI-compatible chat completions call (FreeAIAPikey, Novita).
+async function callChat(
+  base: string,
+  key: string,
+  model: string,
+  input: string,
+  maxTokens: number,
+  onDelta?: (delta: string) => void,
+): Promise<StreamOutcome> {
+  const r = await fetch(`${base}/chat/completions`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(25000),
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: 'user', content: input }],
+      max_tokens: maxTokens,
+      stream: Boolean(onDelta),
+    }),
+  });
+  if (!r.ok) return { ok: false, status: r.status, error: await readHttpError(r) };
+  const acc: SseAccum = { reply: '', doneText: '', streamError: '' };
+  if (onDelta && r.body) {
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl = buf.indexOf('\n');
+      while (nl >= 0) {
+        feedChatSseLine(acc, buf.slice(0, nl), onDelta);
+        buf = buf.slice(nl + 1);
+        nl = buf.indexOf('\n');
+      }
+    }
+    buf += dec.decode();
+    if (buf) feedChatSseLine(acc, buf, onDelta);
+  } else {
+    const text = await r.text();
+    const trimmed = text.trim();
+    if (trimmed.startsWith('{')) {
+      try {
+        const j = JSON.parse(trimmed) as {
+          choices?: Array<{ message?: { content?: string } }>;
+          error?: { message?: string };
+        };
+        const content = j.choices?.[0]?.message?.content;
+        if (typeof content === 'string') acc.doneText = content;
+        else if (j.error?.message) acc.streamError = j.error.message;
+      } catch {
+        // fall through to the empty-reply error below
+      }
+    } else {
+      for (const line of text.split(/\r?\n/)) feedChatSseLine(acc, line);
+    }
+  }
+  const reply = acc.reply || acc.doneText;
+  if (!reply && acc.streamError) return { ok: false, status: 502, error: acc.streamError };
+  if (!reply) return { ok: false, status: 502, error: 'empty reply from AI provider' };
+  return { ok: true, status: 200, reply: reply.trim() };
+}
+
+// Tries every configured key/provider in chain order. Retries the next entry on
+// any upstream error (auth, rate limit, model error) unless streamed text was
+// already sent, so the client never receives duplicate partial output.
 async function respondWithFallback(
   env: AiEnv,
   input: string,
   maxOutputTokens: number,
   onDelta?: (delta: string) => void,
 ): Promise<JarvisResult> {
-  const { key, base } = aiTarget(env);
-  if (!key) {
-    return { ok: false, status: 503, model: AI_MODEL, provider: base, error: 'ALX_JARVIS_KEY is not set' };
+  const attempts = aiAttempts(env);
+  if (!attempts.length) {
+    return { ok: false, status: 503, model: AI_MODEL, provider: JARVIS_BASE_URL, error: 'ALX_JARVIS_KEY is not set' };
   }
-  const models = [AI_MODEL, AI_FALLBACK_MODEL];
   let last: StreamOutcome = { ok: false, status: 502, error: 'no model attempted' };
-  let usedModel = AI_MODEL;
-  for (const model of models) {
-    usedModel = model;
+  let used = attempts[0];
+  for (const a of attempts) {
+    used = a;
     let emitted = false;
     const cb = onDelta
       ? (d: string) => {
@@ -180,15 +346,17 @@ async function respondWithFallback(
         }
       : undefined;
     try {
-      last = await callResponses(base, key, model, input, maxOutputTokens, cb);
+      last =
+        a.protocol === 'responses'
+          ? await callResponses(a.provider, a.key, a.model, input, maxOutputTokens, cb)
+          : await callChat(a.provider, a.key, a.model, input, maxOutputTokens, cb);
     } catch (e) {
       last = { ok: false, status: 502, error: e instanceof Error ? e.message : String(e) };
     }
-    if (last.ok) return { ok: true, status: 200, model, provider: base, reply: last.reply };
-    if (emitted) break; // partial output was already sent; do not retry with another model
-    if (!shouldFallback(last.status, last.error || '')) break;
+    if (last.ok) return { ok: true, status: 200, model: a.model, provider: a.provider, reply: last.reply };
+    if (emitted) break; // partial streamed output was already sent; do not retry
   }
-  return { ok: false, status: last.status || 502, model: usedModel, provider: base, error: last.error || 'AI request failed' };
+  return { ok: false, status: last.status || 502, model: used.model, provider: used.provider, error: last.error || 'AI request failed' };
 }
 
 export function jarvisRespond(env: AiEnv, input: string, maxOutputTokens = 1000): Promise<JarvisResult> {
