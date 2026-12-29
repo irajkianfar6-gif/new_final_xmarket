@@ -3,17 +3,22 @@
 import type { LiveAnomaly } from './insights.ts';
 
 export const AI_FREEAI_MODEL = 'openai/gpt-6-sol';
+export const AI_CROWLLM_MODEL = 'nemotron-3.5-super-vl:free';
 export const AI_NOVITA_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
 export const AI_EMIX_MODEL = 'gpt-6-astra';
 export const AI_MODEL = AI_FREEAI_MODEL;
 
 const FREEAI_BASE_URL = 'https://api.freeaiapikey.com/v1';
+const CROWLLM_BASE_URL = 'https://crowllm.com/v1';
 const NOVITA_BASE_URL = 'https://api.novita.ai/v3/openai';
 const EMIX_BASE_URL = 'https://api.emix.ai';
 
 export interface AiEnv {
   ALX_FREEAI_KEY?: string;
   ALX_FREEAI_BASE_URL?: string;
+  ALX_CROWLLM_KEY?: string;
+  ALX_CROWLLM_BASE_URL?: string;
+  ALX_CROWLLM_MODEL?: string;
   ALX_NOVITA_KEY?: string;
   ALX_NOVITA_BASE_URL?: string;
   EMIX_API_KEY?: string;
@@ -101,6 +106,12 @@ export function aiAttempts(env: AiEnv): AiAttempt[] {
     env.ALX_FREEAI_KEY,
     'ALX_FREEAI_KEY',
     AI_FREEAI_MODEL,
+  );
+  add(
+    trimBase(env.ALX_CROWLLM_BASE_URL, CROWLLM_BASE_URL),
+    env.ALX_CROWLLM_KEY,
+    'ALX_CROWLLM_KEY',
+    env.ALX_CROWLLM_MODEL || AI_CROWLLM_MODEL,
   );
   add(
     trimBase(env.ALX_NOVITA_BASE_URL, NOVITA_BASE_URL),
@@ -396,7 +407,7 @@ const SYSTEM =
   'پروتکل حداقل داده: همهٔ دادهٔ در دسترس در «داده‌های زندهٔ ترمینال» و «خلاصهٔ محاسبه‌شدهٔ سرور» آمده است. حتی اگر داده کم یا ناقص است، از همهٔ بخش‌های موجود برای بیشترین پاسخ معتبر و مفید استفاده کن؛ پوزش تکراری یا امتناع کامل ننویس و بخش ناموجود را فقط کوتاه به‌عنوان «محدودیت داده» ذکر کن. ' +
   'اعداد مشتق داخل «خلاصهٔ محاسبه‌شدهٔ سرور» (پوشش، تازگی، رتبه‌ها، همبستگی، اسپرد، جایگاه در بازه) معتبرند؛ از آن‌ها استفاده کن و با واژهٔ «محاسبه‌شده» مشخص کن. هیچ عدد جدیدی نساز و عددی خارج از داده‌های زنده و این خلاصه ننویس. ' +
   'برای عددهای مهم، منبع و زمان داده را ذکر کن و اگر داده قدیمی است بگو. سطح اطمینان پاسخ را با پوشش داده و تازگی آن مرتبط کن. ' +
-  'اگر خبری در دسترس نیست، علت را از داده‌ها با قید «محتمل» بگو و به خبر خاصی نسبت نده. خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری.';
+  'اگر خبری در دسترس نیست، علت را از داده‌ها با قید «محتمل» بگو و به خبر خاصی نسبت نده. خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری. در پاسخ‌های تحلیلی، ابتدا استدلال داخلی را انجام بده و سپس پاسخ نهایی را با ساختار روشن (تصویر کلی، شواهد، محدودیت داده، نتیجه) ارائه کن.';
 
 const TRANSLATE =
   'تو مترجم حرفه‌ای اخبار مالی و کالایی به فارسی هستی. عنوان و خلاصهٔ خبر زیر را دقیق و روان به فارسی ترجمه کن، اصطلاحات تخصصی را درست معادل‌سازی کن و سپس در یک خط پیامد احتمالی خبر را برای بازار آلومینیوم و آلومینا بنویس. ' +
