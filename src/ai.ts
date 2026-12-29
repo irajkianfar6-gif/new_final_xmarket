@@ -40,6 +40,8 @@ export interface AiResult {
   provider: string;
   reply?: string;
   error?: string;
+  dataSource?: string;
+  confidence?: string;
 }
 
 export interface AiNewsItem {
@@ -82,9 +84,110 @@ function trimBase(value: string | undefined, fallback: string): string {
   return (value || fallback).replace(/\/+$/, '');
 }
 
+// --- Circuit breaker for flaky providers (crowllm etc.) ---
+const CB_FAILURE_THRESHOLD = 3;
+const CB_COOLDOWN_MS = 5 * 60 * 1000;
+const cbState = new Map<string, { failures: number; openedUntil: number }>();
+export function cbIsOpen(provider: string): boolean {
+  const s = cbState.get(provider);
+  if (!s) return false;
+  if (s.openedUntil > Date.now()) return true;
+  if (s.openedUntil > 0) cbState.delete(provider);
+  return false;
+}
+export function cbRecordSuccess(provider: string): void {
+  cbState.delete(provider);
+}
+export function cbRecordFailure(provider: string, status: number): void {
+  if (![408, 429, 500, 502, 503, 504].includes(status)) return;
+  const s = cbState.get(provider) || { failures: 0, openedUntil: 0 };
+  s.failures += 1;
+  if (s.failures >= CB_FAILURE_THRESHOLD) {
+    s.openedUntil = Date.now() + CB_COOLDOWN_MS;
+    console.warn(JSON.stringify({ event: 'cb_open', provider, failures: s.failures, cooldownMs: CB_COOLDOWN_MS }));
+  }
+  cbState.set(provider, s);
+}
+export function cbReset(provider?: string): void {
+  if (provider) cbState.delete(provider);
+  else cbState.clear();
+}
+
+export interface AiHealthResult {
+  provider: string;
+  model: string;
+  keyEnv: string;
+  ok: boolean;
+  status: number;
+  latencyMs: number;
+  error?: string;
+  circuitOpen: boolean;
+}
+
+const healthCache = new Map<string, { at: number; results: AiHealthResult[] }>();
+const HEALTH_CACHE_MS = 30 * 1000;
+
+export async function aiHealthCheck(env: AiEnv, force = false): Promise<AiHealthResult[]> {
+  const cacheKey = JSON.stringify({
+    f: env.ALX_FREEAI_KEY,
+    c: env.ALX_CROWLLM_KEY,
+    n: env.ALX_NOVITA_KEY,
+    e: env.EMIX_API_KEY,
+  });
+  const cached = healthCache.get(cacheKey);
+  if (!force && cached && Date.now() - cached.at < HEALTH_CACHE_MS) return cached.results;
+  const attempts = aiAllAttempts(env);
+  const results: AiHealthResult[] = await Promise.all(
+    attempts.map(async (a) => {
+      const t0 = Date.now();
+      let status = 0;
+      let ok = false;
+      let error: string | undefined;
+      try {
+        const out =
+          a.kind === 'emix'
+            ? await callEmix(a.provider, a.key, a.model, 'Reply with exactly: OK', 16)
+            : await callChat(a.provider, a.key, a.model, 'Reply with exactly: OK', 16);
+        ok = out.ok;
+        status = out.status;
+        error = out.error;
+        if (ok) cbRecordSuccess(a.provider);
+        else cbRecordFailure(a.provider, status);
+      } catch (e) {
+        status = 502;
+        error = e instanceof Error ? e.message : String(e);
+      }
+      return {
+        provider: a.provider,
+        model: a.model,
+        keyEnv: a.keyEnv,
+        ok,
+        status,
+        latencyMs: Date.now() - t0,
+        error,
+        circuitOpen: cbIsOpen(a.provider),
+      };
+    }),
+  );
+  healthCache.set(cacheKey, { at: Date.now(), results });
+  return results;
+}
+
+// --- Short-term response cache (60s) ---
+const RESPONSE_CACHE_MS = 60 * 1000;
+const responseCache = new Map<string, { at: number; result: AiResult }>();
+function responseCacheKey(input: string, maxTokens: number): string {
+  return `${maxTokens}\u0000${input}`;
+}
+
+// --- Structured logging helper ---
+function logAiAttempt(provider: string, model: string, status: number, latencyMs: number, ok: boolean, error?: string): void {
+  console.info(JSON.stringify({ event: 'ai_attempt', provider, model, status, latencyMs, ok, error: error || null, ts: new Date().toISOString() }));
+}
+
 // Ordered fallback chain: FreeAIAPikey gpt-6-sol, then Novita deepseek-v4.1-flash-1214.
 // Keys are read only from environment/Secrets; missing or duplicate entries are skipped.
-export function aiAttempts(env: AiEnv): AiAttempt[] {
+export function aiAttempts(env: AiEnv, task?: string, includeOpen = false): AiAttempt[] {
   const attempts: AiAttempt[] = [];
   const seen = new Set<string>();
   const add = (
@@ -126,7 +229,17 @@ export function aiAttempts(env: AiEnv): AiAttempt[] {
     AI_EMIX_MODEL,
     'emix',
   );
-  return attempts;
+  // Model selection by task: lighter model for summary/translate/chat.
+  const lightTask = task === 'summary' || task === 'translate' || task === 'chat';
+  for (const a of attempts) {
+    if (lightTask && a.provider.includes('novita')) a.model = AI_NOVITA_MODEL;
+  }
+  const filtered = includeOpen ? attempts : attempts.filter((a) => !cbIsOpen(a.provider));
+  return filtered;
+}
+
+export function aiAllAttempts(env: AiEnv, task?: string): AiAttempt[] {
+  return aiAttempts(env, task, true);
 }
 
 export function aiConfigured(env: AiEnv): boolean {
@@ -308,8 +421,17 @@ async function respondWithFallback(
   input: string,
   maxOutputTokens: number,
   onDelta?: (delta: string) => void,
+  task?: string,
 ): Promise<AiResult> {
-  const attempts = aiAttempts(env);
+  // Cache only non-stream, successful results.
+  const cacheKey = responseCacheKey(input, maxOutputTokens);
+  if (!onDelta) {
+    const cached = responseCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < RESPONSE_CACHE_MS) {
+      return { ...cached.result, error: cached.result.error };
+    }
+  }
+  const attempts = aiAttempts(env, task);
   if (!attempts.length) {
     return { ok: false, status: 503, model: AI_MODEL, provider: FREEAI_BASE_URL, error: 'ALX_FREEAI_KEY is not set' };
   }
@@ -324,6 +446,7 @@ async function respondWithFallback(
           onDelta(d);
         }
       : undefined;
+    const t0 = Date.now();
     try {
       if (a.kind === 'emix') {
         last = await callEmix(a.provider, a.key, a.model, input, maxOutputTokens, cb);
@@ -333,14 +456,23 @@ async function respondWithFallback(
     } catch (e) {
       last = { ok: false, status: 502, error: e instanceof Error ? e.message : String(e) };
     }
-    if (last.ok) return { ok: true, status: 200, model: a.model, provider: a.provider, reply: last.reply };
+    const latencyMs = Date.now() - t0;
+    logAiAttempt(a.provider, a.model, last.status, latencyMs, last.ok, last.error);
+    if (last.ok) {
+      cbRecordSuccess(a.provider);
+      const result: AiResult = { ok: true, status: 200, model: a.model, provider: a.provider, reply: last.reply };
+      if (!onDelta) responseCache.set(cacheKey, { at: Date.now(), result });
+      return result;
+    }
+    cbRecordFailure(a.provider, last.status);
     if (emitted) break; // partial streamed output was already sent; do not retry
   }
-  return { ok: false, status: last.status || 502, model: used.model, provider: used.provider, error: last.error || 'AI request failed' };
+  const result = { ok: false, status: last.status || 502, model: used.model, provider: used.provider, error: last.error || 'AI request failed' };
+  return result;
 }
 
-export function aiRespond(env: AiEnv, input: string, maxOutputTokens = 1000): Promise<AiResult> {
-  return respondWithFallback(env, input, maxOutputTokens);
+export function aiRespond(env: AiEnv, input: string, maxOutputTokens = 1000, task?: string): Promise<AiResult> {
+  return respondWithFallback(env, input, maxOutputTokens, undefined, task);
 }
 
 export function aiRespondStream(
@@ -348,8 +480,9 @@ export function aiRespondStream(
   input: string,
   maxOutputTokens: number,
   onDelta: (delta: string) => void,
+  task?: string,
 ): Promise<AiResult> {
-  return respondWithFallback(env, input, maxOutputTokens, onDelta);
+  return respondWithFallback(env, input, maxOutputTokens, onDelta, task);
 }
 
 export function formatMarketRows(rows: Array<Record<string, unknown>>, generatedAt?: string): string {
@@ -626,7 +759,7 @@ export function buildExplainInput(
       `۳) اگر خبر هم‌زمان یا نزدیک در فهرست خبرها هست به آن اشاره کن؛ اگر خبر مرتبطی در داده نیست صریح بگو که رویداد هم‌زمانی در خبرها ثبت نشده و علت را قطعی نکن\n` +
       `۴) اهمیت این نقطه برای بازار آلومینیوم و آلومینا\n` +
       `۵) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `دادهٔ نقطه و شاخص:\n${block}\n\n${common}\nپاسخ فارسی:`;
     return {
       ok: true,
@@ -650,7 +783,7 @@ export function buildExplainInput(
       `۵) منبع و تازگی داده (نام منبع و تاریخ/ساعت ارائه‌شده و اینکه داده کهنه است یا تازه)\n` +
       `۶) معنای آن برای بازار آلومینیوم و آلومینا\n` +
       `۷) یک نکتهٔ کوتاه برای پایش\n` +
-    `قواعد: فقط از اعداد ارائه‌شده استفاده کن و هیچ عدد تازه‌ای نساز. اگر شاخص مکملی ارائه شده به آن اشاره کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+    `قواعد: فقط از اعداد ارائه‌شده استفاده کن و هیچ عدد تازه‌ای نساز. اگر شاخص مکملی ارائه شده به آن اشاره کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
     `دادهٔ شاخص هدف:\n${block}\n\n${common}\nپاسخ فارسی:`;
   return {
     ok: true,
@@ -1227,7 +1360,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) همبستگی و مسیر نرمال‌شده: آیا حرکت‌ها هم‌جهت بودند یا واگرا؟ (از همبستگی‌های ارائه‌شده استفاده کن)\n` +
       `۳) دلیل احتمالی واگرایی یا هم‌جهتی بر پایهٔ داده و خبرهای ارائه‌شده\n` +
       `۴) یک جمع‌بندی کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. اگر دلیل قطعی در داده و خبرها نیست، احتمال را با قید «محتمل» بگو. پاسخ فارسی، حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. اگر دلیل قطعی در داده و خبرها نیست، احتمال را با قید «محتمل» بگو. پاسخ فارسی، حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `دادهٔ شاخص‌های انتخابی:\n${blocks}\n\n` +
       `همبستگی‌های محاسبه‌شده از سری ۳۰ روزه:\n${corrLines.join('\n') || '—'}\n\n` +
       `ترتیب تغییر ۳۰ روزه (بیشترین افزایش تا بیشترین کاهش): ${spread.join('، ') || '—'}\n\n` +
@@ -1270,7 +1403,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) علت احتمالی آن بر پایهٔ داده‌های دیگر ترمینال و خبرهای ارائه‌شده\n` +
       `۳) اگر خبر هم‌زمان یا مرتبطی در فهرست خبرها هست به آن اشاره کن؛ اگر نیست صریح بگو رویداد خبری هم‌زمانی در فهرست نیست و علت را قطعی نکن\n` +
       `۴) اهمیت آن برای بازار آلومینیوم و آلومینا و یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن؛ عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن؛ عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `ناهنجاری تشخیص‌داده‌شده:\n${anBlock}\n\n` +
       `دادهٔ زندهٔ کل ترمینال:\n${marketAll || '—'}\n\n` +
       `آخرین خبرها (برای یافتن رویداد مرتبط):\n${newsBlock}\n${focusLine}\nپاسخ فارسی:`;
@@ -1298,7 +1431,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) سهم محرک‌های اصلی (مانند آلومینا، برق/انرژی، آند، مالی و پریمیوم) بر پایهٔ همین اعداد؛ کدام‌ها بزرگ‌ترین اثر را دارند\n` +
       `۳) ارتباط این محرک‌ها با وضعیت زندهٔ بازار آلومینیوم، آلومینا و انرژی (از داده‌های زندهٔ ارائه‌شده)\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد همین آبشار و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد همین آبشار و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `اجزای آبشار حاشیه (USD/t):\n${lines}\n` +
       `${margin !== null ? `حاشیهٔ نهایی ارائه‌شده: ${margin} USD/t\n` : ''}` +
       `${b.note ? `یادداشت ارائه‌شده: ${String(b.note).slice(0, 200)}\n` : ''}\n` +
@@ -1328,7 +1461,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) چرا همین متغیر بیشترین اثر را دارد (از ساختار هزینه/درآمد مدل حاشیه و اعداد جدول استفاده کن)\n` +
       `۳) بقیهٔ متغیرها را کوتاه مقایسه کن\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد جدول و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد جدول و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `جدول حساسیت حاشیه (USD/t؛ هر سطر یک آزمون جدا):\n${lines}\n\n` +
       `دادهٔ زندهٔ بازار:\n${marketAll || '—'}\n${focusLine}\nپاسخ فارسی:`;
     return { ok: true, input, maxTokens: 850, followups: ['روایت آبشار حاشیه را بده', 'تحلیل یکپارچهٔ بازار را بده'] };
@@ -1359,7 +1492,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) کدام تغییر ورودی بیشترین اثر را داشت و چرا (با کمک جدول حساسیت ارائه‌شده)\n` +
       `۳) ترکیب آبشار هزینه/درآمد در سناریو چگونه تغییر کرد\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `ورودی‌های سناریو:\n${inputLines}\n\n` +
       `حاشیهٔ پایه (USD/t): ${marginBase ?? '—'}\nحاشیهٔ سناریو (USD/t): ${marginNew}\n\n` +
       `${breakdown ? `آبشار هزینه/درآمد سناریو:\n${breakdown}\n\n` : ''}` +
@@ -1382,7 +1515,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۳) یک جدول کوچک Markdown با ستون‌های «شاخص | آخرین مقدار | تغییر ${week ? '۷ روزه' : '۷ و ۳۰ روزه'} | منبع» برای مهم‌ترین شاخص‌ها (حداکثر ۶ ردیف)\n` +
       `۴) مهم‌ترین خبرها و پیامد آن‌ها برای بازار (فقط از فهرست خبرها)\n` +
       `۵) موارد نیازمند پایش در ${week ? 'هفتهٔ' : 'روزهای'} پیش رو\n` +
-      `قواعد: فقط از اعداد و خبرهای ارائه‌شده استفاده کن؛ عدد یا خبر جدید نساز. شاخص‌های بدون داده را کوتاه به‌عنوان محدودیت داده ذکر کن. پاسخ فارسی با عنوان‌های بخش‌دار و حدود ۲۰۰ تا ۳۰۰ کلمه. توصیهٔ سرمایه‌گذاری نده.\n\n` +
+      `قواعد: فقط از اعداد و خبرهای ارائه‌شده استفاده کن؛ عدد یا خبر جدید نساز. شاخص‌های بدون داده را کوتاه به‌عنوان محدودیت داده ذکر کن. پاسخ فارسی با عنوان‌های بخش‌دار و حدود ۲۰۰ تا ۳۰۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
       `زمان تولید داده: ${ctx.generatedAt || '—'}\n\n` +
       `داده‌های زندهٔ بازار:\n${marketAll || '—'}\n\n` +
       `شاخص‌های بدون دادهٔ متصل: ${offRows.map((r) => String(r.label || r.key || '—')).join('، ') || '—'}\n` +

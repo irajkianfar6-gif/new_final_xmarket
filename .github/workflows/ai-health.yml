@@ -1,0 +1,30 @@
+name: AI health smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ai-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - run: node sites/build.mjs
+      - name: Start gateway with mock keys
+        run: |
+          PORT=3099 ALX_FREEAI_KEY=dummy ALX_NOVITA_KEY=dummy ALX_CROWLLM_KEY=dummy npm run dev > /tmp/ai.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3099/api/ai/status && break; sleep 1; done
+      - name: Check /api/ai/test responds with JSON
+        run: |
+          curl -sS "http://127.0.0.1:3099/api/ai/test?prompt=Reply%20with%20exactly:%20OK" | tee /tmp/ai-test.json
+          python3 -c "import json; d=json.load(open('/tmp/ai-test.json')); print('status field present:', 'status' in d)"
+      - name: Check /api/ai/health responds with JSON
+        run: |
+          curl -sS "http://127.0.0.1:3099/api/ai/health" | tee /tmp/ai-health.json
+          python3 -c "import json; d=json.load(open('/tmp/ai-health.json')); print('providers:', len(d.get('providers', [])))"

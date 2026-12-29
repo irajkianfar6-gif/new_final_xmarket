@@ -34,6 +34,7 @@ import {
   formatNewsList,
   aiRespond,
   aiRespondStream,
+  aiHealthCheck,
   parseChartReply,
   parseMindmapReply,
   suggestFollowups,
@@ -968,6 +969,11 @@ export function createGatewayServer(cfg: GatewayConfig) {
     res.json({ ok: aiConfigured(aiEnv()), model: AI_MODEL, provider: t.base });
   });
 
+  app.get('/api/ai/health', async (_req, res) => {
+    const results = await aiHealthCheck(aiEnv());
+    res.json({ ok: results.some((r) => r.ok), generatedAt: new Date().toISOString(), providers: results });
+  });
+
   app.get('/api/ai/test', async (req, res) => {
     const prompt = String(req.query.prompt || 'Reply with exactly: OK').slice(0, 500);
     const out = await aiRespond(aiEnv(), prompt, 200);
@@ -1117,7 +1123,12 @@ export function createGatewayServer(cfg: GatewayConfig) {
       };
       try {
         const out = await aiRespondStream(aiEnv(), input, maxTokens, (d) => send('delta', { text: d }));
-        if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
+        const ctx3 = aiGatewayContext();
+        const okRows3 = ctx3.rows.filter((r) => r.status === 'ok' && Number.isFinite(Number(r.latest))).length;
+        const conf3 = ctx3.rows.length ? okRows3 / ctx3.rows.length : 0;
+        const confidence3 = conf3 >= 0.7 ? 'high' : conf3 >= 0.4 ? 'medium' : 'low';
+        const ds3 = Array.from(new Set(ctx3.rows.map((r) => String(r.src || '')).filter(Boolean))).join(', ') || 'ALX live market rows';
+        if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds3, confidence: confidence3 });
         else send('error', { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error || 'AI request failed' });
       } catch (e) {
         send('error', {
@@ -1132,8 +1143,14 @@ export function createGatewayServer(cfg: GatewayConfig) {
       return;
     }
     const out = await aiRespond(aiEnv(), input, maxTokens);
-    if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
-    else res.status(out.status || 502).json({ ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error });
+    const ctx2 = aiGatewayContext();
+    const okRows = ctx2.rows.filter((r) => r.status === 'ok' && Number.isFinite(Number(r.latest))).length;
+    const conf = ctx2.rows.length ? okRows / ctx2.rows.length : 0;
+    const confidence = conf >= 0.7 ? 'high' : conf >= 0.4 ? 'medium' : 'low';
+    const dataSources = Array.from(new Set(ctx2.rows.map((r) => String(r.src || '')).filter(Boolean)));
+    const ds = dataSources.join(', ') || 'ALX live market rows';
+    if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds, confidence });
+    else res.status(out.status || 502).json({ ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error, dataSource: ds, confidence });
   });
 
   app.get('/api/export.csv', (req, res) => {
