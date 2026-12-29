@@ -326,6 +326,14 @@ mark{background:#ff9f1c44;color:inherit;padding:0 2px;border-radius:2px}
 .cp-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .cp-tools input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:inherit;font:inherit}
 .cp-tools button{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:inherit;cursor:pointer}
+.cp-table-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.cp-table th{background:var(--panel3);position:sticky;top:0;z-index:2}
+.cp-table td,.cp-table th{padding:6px 8px}
+.cp-table tbody tr:hover{background:var(--hover)}
+.cp-table .v{font-weight:700;color:var(--accent)}
+.cp-date{display:inline-block;padding:2px 6px;border-radius:6px;background:var(--panel3);font:600 10px var(--mono),Vazirmatn;color:var(--muted)}
+.cp-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);font:700 10px var(--mono),Vazirmatn;border:1px solid var(--line)}
+.cp-badge.ok{background:rgba(34,197,94,.12);color:#22c55e;border-color:rgba(34,197,94,.35)}
 #china .cn-idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #china .cn-idx>div{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:11.5px;background:var(--panel2)}
 #china .cn-idx small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
@@ -2574,8 +2582,9 @@ window.onAtlasTheme=function(th,m){$('themeMode').value=m;graphStyles();applyCam
       const rows = (cj.rows || []).filter(r => r.category === 'company');
       if (!rows.length) { if (dualEl) dualEl.innerHTML = '<div class="t-empty">دادهٔ دومنبعی نیست.</div>'; }
       else {
-        let h = '<table class="t-table"><thead><tr><th>شرکت</th><th>محصول</th><th>قیمت</th><th>واحد</th><th>منابع</th></tr></thead><tbody>';
-        for (const r of rows) h += '<tr><td>' + esc(r.companyFa || r.company) + '</td><td>' + esc(r.product) + '</td><td class="v">' + num(r.value) + '</td><td>' + esc(r.unit) + '</td><td>' + esc((r.sources || []).length) + '</td></tr>';
+        let h = '<div class="cp-table-wrap"><table class="t-table cp-table"><thead><tr><th>شرکت</th><th>محصول</th><th>قیمت</th><th>واحد</th><th>تاریخ</th><th>منابع</th></tr></thead><tbody>';
+        for (const r of rows) h += '<tr><td>' + esc(r.companyFa || r.company) + '</td><td>' + esc(r.product) + '</td><td class="v">' + num(r.value) + '</td><td>' + esc(r.unit) + '</td><td><span class="cp-date">' + esc(r.date || '—') + '</span></td><td><span class="cp-badge">' + esc((r.sources || []).length) + ' منبع</span></td></tr>';
+        h += '</tbody></table></div>';
         h += '</tbody></table>';
         if (dualEl) dualEl.innerHTML = h;
       }
@@ -2586,8 +2595,9 @@ window.onAtlasTheme=function(th,m){$('themeMode').value=m;graphStyles();applyCam
       const comps = (pj.companies || []).filter(c => (c.figures || []).length);
       if (!comps.length) { if (singleEl) singleEl.innerHTML = '<div class="t-empty">دادهٔ تک‌منبعی نیست.</div>'; }
       else {
-        let h = '<table class="t-table"><thead><tr><th>شرکت</th><th>عدد</th><th>واحد</th><th>منبع</th><th>وضعیت</th></tr></thead><tbody>';
-        for (const c of comps) for (const f of c.figures) h += '<tr><td>' + esc(c.nameFa || c.name) + '</td><td class="v">' + num(f.value) + '</td><td>' + esc(f.unit) + '</td><td class="src"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc((f.url || '').replace(/^https?:\/\//, '').slice(0, 36)) + '</a></td><td>' + esc(c.status) + '</td></tr>';
+        let h = '<div class="cp-table-wrap"><table class="t-table cp-table"><thead><tr><th>شرکت</th><th>عدد</th><th>واحد</th><th>منبع</th><th>تاریخ</th><th>وضعیت</th></tr></thead><tbody>';
+        for (const c of comps) for (const f of c.figures) h += '<tr><td>' + esc(c.nameFa || c.name) + '</td><td class="v">' + num(f.value) + '</td><td>' + esc(f.unit) + '</td><td class="src"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc((f.url || '').replace(/^https?:\/\//, '').slice(0, 36)) + '</a></td><td><span class="cp-date">' + esc((c.extractedAt || '').slice(0, 10) || '—') + '</span></td><td><span class="cp-badge ' + (c.status === 'verified' ? 'ok' : '') + '">' + (c.status === 'verified' ? 'دومنبعی' : 'کاندید') + '</span></td></tr>';
+        h += '</tbody></table></div>';
         h += '</tbody></table>';
         if (singleEl) singleEl.innerHTML = h;
       }
