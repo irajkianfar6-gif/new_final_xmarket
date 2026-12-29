@@ -891,12 +891,14 @@ export class WebIntelAdapter extends Adapter {
   async run(): Promise<void> {
     const tavilyKey = String(this.cfg.tavily_key || process.env.TAVILY_API_KEY || '').trim();
     const firecrawlKey = String(this.cfg.firecrawl_key || process.env.FIRECRAWL_API_KEY || '').trim();
-    if (!tavilyKey && !firecrawlKey) {
+    const exaKey = String(this.cfg.exa_key || process.env.EXA_API_KEY || '').trim();
+    const twelvedataKey = String(this.cfg.twelvedata_key || process.env.TWELVEDATA_API_KEY || '').trim();
+    if (!tavilyKey && !firecrawlKey && !exaKey) {
       this.state = 'off';
-      this.msg = 'TAVILY_API_KEY / FIRECRAWL_API_KEY missing';
+      this.msg = 'TAVILY_API_KEY / FIRECRAWL_API_KEY / EXA_API_KEY missing';
       return;
     }
-    const env = { TAVILY_API_KEY: tavilyKey, FIRECRAWL_API_KEY: firecrawlKey };
+    const env = { TAVILY_API_KEY: tavilyKey, FIRECRAWL_API_KEY: firecrawlKey, EXA_API_KEY: exaKey, TWELVEDATA_API_KEY: twelvedataKey };
     const every = Math.max(180, Number(this.cfg.interval_seconds ?? 900));
     while (!this.stopFlag) {
       const query = WEB_NEWS_TOPICS[this.cursor % WEB_NEWS_TOPICS.length];
@@ -908,7 +910,7 @@ export class WebIntelAdapter extends Adapter {
           .map((r) => ({
             title: r.title,
             url: r.url,
-            src: `${r.provider === 'tavily' ? 'Tavily' : 'Firecrawl'} · ${r.domain}`.slice(0, 60),
+            src: `${r.provider === 'tavily' ? 'Tavily' : r.provider === 'exa' ? 'Exa' : 'Firecrawl'} · ${r.domain}`.slice(0, 60),
             ts: r.publishedAt || new Date().toISOString(),
             summary: (r.snippet || r.title).slice(0, 400),
           }));
@@ -917,6 +919,7 @@ export class WebIntelAdapter extends Adapter {
         const okProviders = [
           out.providers.tavily.ok ? 'Tavily' : '',
           out.providers.firecrawl.ok ? 'Firecrawl' : '',
+          out.providers.exa.ok ? 'Exa' : '',
         ].filter(Boolean);
         if (okProviders.length > 0) this.ok(`${items.length} items · ${okProviders.join(' + ')} · ${query}`);
         else this.err(`providers failed · ${query}`);

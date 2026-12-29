@@ -115,7 +115,7 @@ async function fcThrottle() {
 async function firecrawlScrape(url) {
   const cached = cacheGet('scrape:' + url, 60 * 60_000);
   if (cached) return cached;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     await fcThrottle();
     try {
       const r = await fetch('https://api.firecrawl.dev/v2/scrape', {
@@ -136,23 +136,33 @@ async function firecrawlScrape(url) {
       cacheSet('scrape:' + url, out);
       return out;
     } catch (e) {
-      if (attempt === 2) throw new Error(`scrape ${url}: ${e.message}`);
-      await sleep(1500);
+      if (attempt === 3) throw new Error(`scrape ${url}: ${e.message}`);
+      await sleep(2000 * (attempt + 1));
     }
   }
   throw new Error(`scrape ${url}: rate limited`);
 }
 
+const UA_LIST = [
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+];
 async function fetchText(url) {
-  const r = await fetch(url, {
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.text();
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const r = await fetch(url, {
+        headers: { 'User-Agent': UA_LIST[attempt % UA_LIST.length] },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text();
+    } catch (e) {
+      lastErr = e;
+      await sleep(1500 * (attempt + 1));
+    }
+  }
+  throw lastErr || new Error('fetch failed: ' + url);
 }
 
 // --------------------------------------------------------------------------- parsers
@@ -210,10 +220,15 @@ function parseHongqiaoLvdingjia(md) {
   return { date: dm ? ymd(2026, dm[1], dm[2]) : null, value: num(m[3]) };
 }
 
+const SMM_MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
 function parseSmmAluminaNews(md) {
-  const m = /On December (\d{1,2}), the SMM Alumina Index stood at ([\d,.]+) yuan\/ton/.exec(md);
-  if (!m) return null;
-  return { date: ymd(2026, 12, m[1]), value: num(m[2]) };
+  const ym = /Published:\s*[A-Z][a-z]{2}\s+\d{1,2},\s*(\d{4})/.exec(md);
+  const year = ym ? Number(ym[1]) : new Date().getFullYear();
+  let m = /On (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), the SMM Alumina Index stood at ([\d,.]+) yuan\/ton/i.exec(md);
+  if (m) return { date: ymd(year, SMM_MONTHS[m[1]], m[2]), value: num(m[3]) };
+  m = /On December (\d{1,2}), the SMM Alumina Index stood at ([\d,.]+) yuan\/ton/.exec(md);
+  if (m) return { date: ymd(year, 12, m[1]), value: num(m[2]) };
+  return null;
 }
 
 function parseChalcoReference(md) {
@@ -265,7 +280,7 @@ function stripHtml(html) {
 async function cnalArticle(kind, titleNeedle) {
   const listUrl = kind === 'chalco' ? 'https://market.cnal.com/chalco' : 'https://market.cnal.com/other';
   let lastErr = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const html = await fetchText(listUrl);
       const re = new RegExp(
@@ -282,7 +297,7 @@ async function cnalArticle(kind, titleNeedle) {
       throw new Error('link not found: ' + titleNeedle);
     } catch (e) {
       lastErr = e;
-      await sleep(1500);
+      await sleep(2000 * (attempt + 1));
     }
   }
   throw lastErr || new Error('cnal fetch failed');
@@ -509,10 +524,17 @@ async function main() {
   const worthCjMd = (await firecrawlScrape('https://www.worthwillaluminium.com/aluminum-price/changjiang/')).markdown;
   const worthCj = parseWorthwill(worthCjMd);
 
-  const smmQuery = 'SMM Alumina Index December 14 2026 2635.88';
-  const [st, sf] = await Promise.all([tavilySearch(smmQuery), firecrawlSearch(smmQuery)]);
+  const nowD = new Date();
+  const monthName = nowD.toLocaleString('en-US', { month: 'long' });
+  const datedQuery = `SMM Alumina Index ${monthName} ${nowD.getDate()} ${nowD.getFullYear()}`;
+  const [stD, sfD] = await Promise.all([tavilySearch(datedQuery), firecrawlSearch(datedQuery)]);
+  let smmCandidates = [...new Set([...sfD, ...stD].map((x) => x.url))].filter((u) => /news\.metal\.com.*smm-alumina/i.test(u));
+  if (smmCandidates.length === 0) {
+    const [stG, sfG] = await Promise.all([tavilySearch('SMM Alumina Index'), firecrawlSearch('SMM Alumina Index')]);
+    smmCandidates = [...new Set([...sfG, ...stG].map((x) => x.url))].filter((u) => /news\.metal\.com.*smm-alumina/i.test(u));
+  }
   const smmUrl =
-    [...new Set([...sf, ...st].map((x) => x.url))].find((u) => /news\.metal\.com.*smm-alumina-index-shows-mixed-movements/.test(u)) ||
+    smmCandidates[0] ||
     'https://news.metal.com/newscontent/GPMJS6FJ7DSUC6DYOX3VT2VF6RZOQ242TF5GCKI-smm-alumina-index-shows-mixed-movements-across-regions-on-december-14';
   const smmNewsMd = (await firecrawlScrape(smmUrl)).markdown;
   const smmNews = parseSmmAluminaNews(smmNewsMd);
@@ -564,14 +586,17 @@ async function main() {
   // Jiangxi Baotai official daily sales prices (alloy ingots + aluminium rods) and the independent
   // lvdingjia.com mirror of the same figures.
   let baotaiOfficial = {};
-  try {
-    const alloyMd = (await firecrawlScrape('https://www.baotaigroup.com.cn/index/offer/index/catid/1.html')).markdown;
-    await sleep(2500);
-    const rodMd = (await firecrawlScrape('https://www.baotaigroup.com.cn/index/offer/index/catid/165.html')).markdown;
-    baotaiOfficial = { ...parseBaotaiOfficial(alloyMd), ...parseBaotaiOfficial(rodMd) };
-    console.log('   · Baotai official:', Object.keys(baotaiOfficial).length, 'items');
-  } catch (e) {
-    console.warn('   · Baotai official pages skipped:', e.message);
+  for (let attempt = 0; attempt < 3 && Object.keys(baotaiOfficial).length === 0; attempt++) {
+    try {
+      const alloyMd = (await firecrawlScrape('https://www.baotaigroup.com.cn/index/offer/index/catid/1.html')).markdown;
+      await sleep(2500);
+      const rodMd = (await firecrawlScrape('https://www.baotaigroup.com.cn/index/offer/index/catid/165.html')).markdown;
+      baotaiOfficial = { ...parseBaotaiOfficial(alloyMd), ...parseBaotaiOfficial(rodMd) };
+      console.log('   · Baotai official:', Object.keys(baotaiOfficial).length, 'items');
+    } catch (e) {
+      console.warn('   · Baotai official pages skipped (attempt ' + (attempt + 1) + '):', e.message);
+      await sleep(3000 * (attempt + 1));
+    }
   }
   await sleep(2500);
   let baotaiLv = null;
@@ -755,7 +780,7 @@ async function main() {
         productEn: 'SMM China Alumina Index (Al₂O₃ ≥ 98.5%)',
         scope: 'China ex-works',
         unit: 'CNY/t',
-        note: 'شاخص SMM؛ تاریخ SMM ۱۴ دسامبر و AluSeek ۱۵ دسامبر، اختلاف ۰٫۰۵ یوان (کمتر از ۰٫۵٪).',
+        note: 'شاخص SMM؛ دو منبع مستقل (SMM news + AluSeek) با اختلاف کمتر از ۰٫۵٪ تأیید شد.',
       },
       smmAlumina,
     );

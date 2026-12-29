@@ -26,12 +26,12 @@ function mockFetch(handler: (url: string, init?: RequestInit) => Response | Prom
 test('webIntelStatus reports configured and missing providers', () => {
   const none = webIntelStatus({});
   assert.equal(none.ready, false);
-  assert.deepEqual(none.missing, ['TAVILY_API_KEY', 'FIRECRAWL_API_KEY']);
+  assert.deepEqual(none.missing, ['TAVILY_API_KEY', 'FIRECRAWL_API_KEY', 'EXA_API_KEY', 'TWELVEDATA_API_KEY']);
 
   const tavilyOnly = webIntelStatus({ TAVILY_API_KEY: ' test ' });
   assert.equal(tavilyOnly.ready, true);
-  assert.deepEqual(tavilyOnly.providers, { tavily: true, firecrawl: false });
-  assert.deepEqual(tavilyOnly.missing, ['FIRECRAWL_API_KEY']);
+  assert.deepEqual(tavilyOnly.providers, { tavily: true, firecrawl: false, exa: false, twelvedata: false });
+  assert.deepEqual(tavilyOnly.missing, ['FIRECRAWL_API_KEY', 'EXA_API_KEY', 'TWELVEDATA_API_KEY']);
 });
 
 test('researchSearch combines Tavily and Firecrawl and deduplicates URLs', async () => {

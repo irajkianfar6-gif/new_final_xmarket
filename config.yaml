@@ -140,6 +140,7 @@ instruments:
   - {id: SHFE_AO, unit: "CNY/t", freq: rt, jump: 8, bbg: "AOA1 Comdty", bbg_mode: sub, verified: false}   # SHFE آلومینا (اصلی)
   - {id: CN_SPOT, unit: "CNY/t", freq: d, jump: 6}   # نقدی شمش A00 چین
   - {id: SMM_AO, unit: "CNY/t", freq: d, jump: 8}   # شاخص آلومینای SMM
+  - {id: SMM_AL, unit: "CNY/t", freq: d, jump: 8}   # شاخص آلومینیوم A00 چین (SMM)
   - {id: AO_BASIS, unit: "CNY/t", freq: d, jump: 400}   # مبنای آلومینا (اسپات−آتی)
   - {id: AO_WARRANT, unit: "t", freq: d, jump: 40}   # وارانت آلومینای SHFE
   - {id: CN_AO_STOCK, unit: "Mt", freq: w, jump: 20}   # موجودی کل آلومینای چین

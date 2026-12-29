@@ -18,6 +18,201 @@ const headlines = { westmetall: 'Westmetall · لندن', sina_lme: 'Sina · ل�
 let report;
 let selected = 'LME_CASH';
 let busy = false;
+let translatingAll = false;
+const articleCache = {};
+const AGENT_TRANS_KEY = 'alxAgentTrans.v1';
+
+function loadTransCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(AGENT_TRANS_KEY) || '{}');
+    return c && typeof c === 'object' ? c : {};
+  } catch { return {}; }
+}
+function saveTransCache(c) {
+  try {
+    const keys = Object.keys(c);
+    if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => delete c[k]);
+    localStorage.setItem(AGENT_TRANS_KEY, JSON.stringify(c));
+  } catch { /* storage full or blocked */ }
+}
+const friendlyAiError = raw => {
+  const s = String(raw || 'خطای نامشخص');
+  if (/ALX_FREEAI_KEY is not set/i.test(s)) {
+    return 'کلید هوش مصنوعی روی سرور فعال نیست. کلید ALX_FREEAI_KEY یا ALX_NOVITA_KEY را در Settings → Project settings → Secrets ذخیره کنید.';
+  }
+  if (/Failed to fetch|NetworkError|Load failed/i.test(s)) {
+    return 'ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.';
+  }
+  return s;
+};
+const articleSourceLabels = { firecrawl: 'Firecrawl', tavily: 'Tavily', direct: 'دریافت مستقیم از منبع', none: '—' };
+
+function renderEventArticle(card, data) {
+  const body = card.querySelector('.event-body');
+  const trans = card.querySelector('.event-trans');
+  if (!body || !trans) return;
+  body.hidden = false;
+  body.innerHTML = '';
+  const meta = document.createElement('span');
+  meta.className = 'meta';
+  meta.textContent = 'متن کامل خبر · ' + (articleSourceLabels[data.source] || '—') + ' · ' +
+    (data.chars || String(data.text || '').length) + ' نویسه' + (data.truncated ? ' · کوتاه‌شده' : '') +
+    (data.title ? ' · ' + data.title : '');
+  body.appendChild(meta);
+  const txt = document.createElement('div');
+  txt.className = 'event-text';
+  txt.textContent = String(data.text || '');
+  body.appendChild(txt);
+  if (data.translation) {
+    trans.hidden = false;
+    trans.innerHTML = '';
+    const tmeta = document.createElement('span');
+    tmeta.className = 'meta';
+    tmeta.textContent = 'ترجمهٔ فارسی متن کامل · ' + (data.model || 'دستیار هوشمند') + (data.provider ? ' · ' + data.provider : '');
+    trans.appendChild(tmeta);
+    const ttxt = document.createElement('div');
+    ttxt.className = 'event-text';
+    ttxt.textContent = String(data.translation);
+    trans.appendChild(ttxt);
+  } else {
+    trans.hidden = true;
+    trans.innerHTML = '';
+  }
+}
+
+function findEventCard(url, title) {
+  const cards = $('event-list') ? $('event-list').querySelectorAll('.event') : [];
+  for (const card of cards) {
+    if (url && card.getAttribute('data-event-url') === url) return card;
+    if (!url && title && card.getAttribute('data-event-title') === title) return card;
+  }
+  return null;
+}
+
+async function loadEventArticle(card, translate, btn) {
+  const title = card.getAttribute('data-event-title') || '';
+  const url = card.getAttribute('data-event-url') || '';
+  const body = card.querySelector('.event-body');
+  if (!url || !body) return;
+  const cached = articleCache[url];
+  if (cached && (!translate || cached.translation)) { renderEventArticle(card, cached); return; }
+  if (btn.classList.contains('busy')) return;
+  btn.classList.add('busy');
+  btn.disabled = true;
+  const oldText = btn.textContent;
+  btn.textContent = translate ? 'در حال ترجمه…' : 'در حال دریافت…';
+  body.hidden = false;
+  body.innerHTML = '<span class="meta">' + (translate ? 'در حال استخراج متن کامل و ترجمهٔ فارسی…' : 'در حال استخراج متن کامل خبر…') + '</span>';
+  try {
+    const response = await fetch('/api/news/article', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, title, translate: !!translate }),
+      signal: AbortSignal.timeout(90000),
+    });
+    const data = await response.json().catch(() => null);
+    if (!data) throw new Error('پاسخ نامعتبر از سرور (HTTP ' + response.status + ')');
+    if (!response.ok) throw new Error(data.error || data.detail || ('HTTP ' + response.status));
+    const merged = cached ? { ...cached, ...data } : data;
+    articleCache[url] = merged;
+    const live = findEventCard(url, title) || card;
+    renderEventArticle(live, merged);
+  } catch (error) {
+    const live = findEventCard(url, title) || card;
+    const targetBody = live.querySelector('.event-body') || body;
+    targetBody.hidden = false;
+    targetBody.innerHTML = '';
+    const err = document.createElement('div');
+    err.className = 'event-error';
+    err.textContent = friendlyAiError(error && error.message ? error.message : String(error));
+    targetBody.appendChild(err);
+  } finally {
+    btn.classList.remove('busy');
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+
+function applyTitleTrans(card, text) {
+  let el = card.querySelector('.event-title-trans');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'event-title-trans';
+    const b = card.querySelector('b');
+    if (b && b.parentNode === card) card.insertBefore(el, b.nextSibling);
+    else card.appendChild(el);
+  }
+  el.textContent = text;
+}
+
+async function translateAllEvents(btn) {
+  if (translatingAll) return;
+  const list = $('event-list');
+  if (!list) return;
+  const cards = [...list.querySelectorAll('.event')];
+  if (!cards.length) return;
+  const status = $('translate-status');
+  const cache = loadTransCache();
+  const pendingCards = cards.filter(card => {
+    const title = card.getAttribute('data-event-title') || '';
+    return title && !cache[title];
+  });
+  cards.forEach(card => {
+    const title = card.getAttribute('data-event-title') || '';
+    if (title && cache[title]) applyTitleTrans(card, cache[title]);
+  });
+  if (!pendingCards.length) {
+    status.textContent = 'همهٔ خبرها ترجمه شده‌اند.';
+    return;
+  }
+  translatingAll = true;
+  btn.disabled = true;
+  let idx = 0, ok = 0, failed = 0, lastErr = '', stop = false;
+  for (const card of pendingCards) {
+    if (stop) break;
+    const title = card.getAttribute('data-event-title') || '';
+    const src = card.getAttribute('data-event-src') || '';
+    idx++;
+    status.textContent = 'در حال ترجمهٔ ' + idx + ' از ' + pendingCards.length + '…';
+    let translated = '';
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 900));
+      try {
+        const response = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task: 'translate', news: [{ title, src }] }),
+          signal: AbortSignal.timeout(30000),
+        });
+        const data = await response.json().catch(() => null);
+        if (!data) throw new Error('پاسخ نامعتبر از سرور (HTTP ' + response.status + ')');
+        if (!response.ok || !data.ok) throw new Error(data.error || ('HTTP ' + response.status));
+        const reply = String(data.reply || '').trim();
+        if (!reply) throw new Error('پاسخی دریافت نشد.');
+        translated = reply;
+        break;
+      } catch (error) {
+        lastError = error;
+        if (/ALX_FREEAI_KEY is not set/.test(String(error && error.message ? error.message : error))) break;
+      }
+    }
+    if (translated) {
+      cache[title] = translated;
+      saveTransCache(cache);
+      const live = findEventCard('', title) || card;
+      applyTitleTrans(live, translated);
+      ok++;
+    } else {
+      failed++;
+      lastErr = friendlyAiError(lastError && lastError.message ? lastError.message : String(lastError));
+      if (/ALX_FREEAI_KEY is not set|کلید هوش مصنوعی/.test(String(lastError && lastError.message ? lastError.message : lastError))) stop = true;
+    }
+  }
+  status.textContent = failed ? ('ترجمهٔ ' + ok + ' خبر انجام شد؛ ' + failed + ' ناموفق: ' + lastErr) : 'ترجمهٔ ' + ok + ' خبر انجام شد.';
+  btn.disabled = false;
+  translatingAll = false;
+}
 
 function table(headers, rows) {
   return '<table><thead><tr>' + headers.map(h => '<th scope="col">' + escapeHtml(h) + '</th>').join('') +
@@ -129,15 +324,32 @@ function render() {
   const events = r.events.slice(0, 9);
   $('event-list').innerHTML = events.length ? events.map(e => {
     let link = '';
+    let url = '';
     try {
       const target = new URL(e.url);
-      if (['https:', 'http:'].includes(target.protocol)) link = ' <a href="' + escapeHtml(target.href) + '" target="_blank" rel="noopener noreferrer">متن خبر</a>';
+      if (['https:', 'http:'].includes(target.protocol)) {
+        url = target.href;
+        link = '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">منبع اصلی</a>';
+      }
     } catch { /* no news URL */ }
     const anomalies = e.anomalies.slice(0, 3).map(a => a.id + ' z=' + number(a.z, 1)).join(' · ');
-    return '<article class="event"><small>' + mono(e.date) + ' · ' + escapeHtml(e.src) + ' · نیازمند تأیید</small><b>' +
-      escapeHtml(e.title) + '</b><small>' + escapeHtml(e.categories.join('، ')) + '</small>' + link +
+    const actions = '<div class="event-actions">' + link +
+      (url ? '<button type="button" data-event-act="article">متن کامل</button>' +
+             '<button type="button" data-event-act="translate">ترجمه متن کامل</button>' : '') +
+      '</div>';
+    return '<article class="event" data-event-url="' + escapeHtml(url) + '" data-event-title="' + escapeHtml(String(e.title || '')) +
+      '" data-event-src="' + escapeHtml(String(e.src || '')) + '"><small>' + mono(e.date) + ' · ' + escapeHtml(e.src) +
+      ' · نیازمند تأیید</small><b>' + escapeHtml(e.title) + '</b><small>' + escapeHtml(e.categories.join('، ')) + '</small>' +
+      actions + '<div class="event-body" hidden></div><div class="event-trans" hidden></div>' +
       (anomalies ? '<p><small>هم‌زمانی با ' + mono(anomalies) + '</small></p>' : '') + '</article>';
   }).join('') : '<p class="muted">خبر طبقه‌بندی‌شدهٔ اخیر در دسترس نیست.</p>';
+  const transCache = loadTransCache();
+  for (const card of $('event-list').querySelectorAll('.event')) {
+    const title = card.getAttribute('data-event-title') || '';
+    const url = card.getAttribute('data-event-url') || '';
+    if (title && transCache[title]) applyTitleTrans(card, transCache[title]);
+    if (url && articleCache[url]) renderEventArticle(card, articleCache[url]);
+  }
   $('runs').innerHTML = r.runs.slice(0, 8).map(run => '<li>' + escapeHtml(run.action) +
     '<br><small>' + escapeHtml(time(run.at)) + (run.blocked.length ? ' · توقف ' + mono(run.blocked.join(', ')) : '') + '</small></li>').join('');
   $('feeds').innerHTML = Object.entries(headlines).map(([id, label]) => {
@@ -180,6 +392,16 @@ for (const id of ['market', 'market-select']) {
 }
 $('horizon').addEventListener('change', () => { if (report) renderMarkets(); });
 $('refresh').addEventListener('click', refresh);
+$('event-list').addEventListener('click', event => {
+  const btn = event.target.closest('button[data-event-act]');
+  if (!btn) return;
+  const card = btn.closest('.event');
+  if (!card) return;
+  const act = btn.getAttribute('data-event-act');
+  if (act === 'article') loadEventArticle(card, false, btn);
+  else if (act === 'translate') loadEventArticle(card, true, btn);
+});
+$('translate-all').addEventListener('click', () => translateAllEvents($('translate-all')));
 $('export').disabled = true;
 $('export').addEventListener('click', () => {
   if (!report) return;

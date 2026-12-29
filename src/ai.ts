@@ -1,26 +1,23 @@
-// Shared client for the AI providers. Primary is Jarvis (Responses API, stream required).
-// Fallbacks are spare Jarvis keys, then FreeAIAPikey and Novita (OpenAI chat completions).
+// Shared client for the AI providers: FreeAIAPikey (primary), then Novita (OpenAI chat completions).
 // Used by the Node gateway (server.ts) and the deployed Worker (sites/app.ts).
 import type { LiveAnomaly } from './insights.ts';
 
-export const AI_MODEL = 'gpt-6-astra';
 export const AI_FREEAI_MODEL = 'openai/gpt-6-sol';
 export const AI_NOVITA_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+export const AI_EMIX_MODEL = 'gpt-6-astra';
+export const AI_MODEL = AI_FREEAI_MODEL;
 
-const JARVIS_BASE_URL = 'https://jarvisai.to/v1';
 const FREEAI_BASE_URL = 'https://api.freeaiapikey.com/v1';
 const NOVITA_BASE_URL = 'https://api.novita.ai/v3/openai';
+const EMIX_BASE_URL = 'https://api.emix.ai';
 
 export interface AiEnv {
-  ALX_JARVIS_KEY?: string;
-  ALX_JARVIS_KEY_2?: string;
-  ALX_JARVIS_KEY_3?: string;
-  ALX_JARVIS_KEY_4?: string;
-  ALX_JARVIS_BASE_URL?: string;
   ALX_FREEAI_KEY?: string;
   ALX_FREEAI_BASE_URL?: string;
   ALX_NOVITA_KEY?: string;
   ALX_NOVITA_BASE_URL?: string;
+  EMIX_API_KEY?: string;
+  EMIX_BASE_URL?: string;
 }
 
 export interface AiAttempt {
@@ -28,10 +25,10 @@ export interface AiAttempt {
   key: string;
   keyEnv: string;
   model: string;
-  protocol: 'responses' | 'chat';
+  kind?: 'chat' | 'emix';
 }
 
-export interface JarvisResult {
+export interface AiResult {
   ok: boolean;
   status: number;
   model: string;
@@ -43,6 +40,7 @@ export interface JarvisResult {
 export interface AiNewsItem {
   title?: string;
   summary?: string;
+  text?: string;
   src?: string;
   t?: string | number;
   url?: string;
@@ -67,9 +65,11 @@ export interface AiRequest {
 }
 
 export function aiTarget(env: AiEnv): { key: string; base: string } {
+  const first = aiAttempts(env)[0];
+  if (first) return { key: first.key, base: first.provider };
   return {
-    key: (env.ALX_JARVIS_KEY || '').trim(),
-    base: (env.ALX_JARVIS_BASE_URL || JARVIS_BASE_URL).replace(/\/+$/, ''),
+    key: (env.ALX_FREEAI_KEY || '').trim(),
+    base: (env.ALX_FREEAI_BASE_URL || FREEAI_BASE_URL).replace(/\/+$/, ''),
   };
 }
 
@@ -77,8 +77,7 @@ function trimBase(value: string | undefined, fallback: string): string {
   return (value || fallback).replace(/\/+$/, '');
 }
 
-// Ordered fallback chain: Jarvis gpt-6-astra (primary key, then spare keys),
-// then FreeAIAPikey gpt-6-sol, then Novita deepseek-v4.1-flash-1214.
+// Ordered fallback chain: FreeAIAPikey gpt-6-sol, then Novita deepseek-v4.1-flash-1214.
 // Keys are read only from environment/Secrets; missing or duplicate entries are skipped.
 export function aiAttempts(env: AiEnv): AiAttempt[] {
   const attempts: AiAttempt[] = [];
@@ -88,33 +87,33 @@ export function aiAttempts(env: AiEnv): AiAttempt[] {
     rawKey: string | undefined,
     keyEnv: string,
     model: string,
-    protocol: AiAttempt['protocol'],
+    kind: 'chat' | 'emix' = 'chat',
   ) => {
     const key = (rawKey || '').trim();
     if (!key) return;
     const id = `${provider}\n${key}`;
     if (seen.has(id)) return;
     seen.add(id);
-    attempts.push({ provider, key, keyEnv, model, protocol });
+    attempts.push({ provider, key, keyEnv, model, kind });
   };
-  const jarvisBase = trimBase(env.ALX_JARVIS_BASE_URL, JARVIS_BASE_URL);
-  add(jarvisBase, env.ALX_JARVIS_KEY, 'ALX_JARVIS_KEY', AI_MODEL, 'responses');
-  add(jarvisBase, env.ALX_JARVIS_KEY_2, 'ALX_JARVIS_KEY_2', AI_MODEL, 'responses');
-  add(jarvisBase, env.ALX_JARVIS_KEY_3, 'ALX_JARVIS_KEY_3', AI_MODEL, 'responses');
-  add(jarvisBase, env.ALX_JARVIS_KEY_4, 'ALX_JARVIS_KEY_4', AI_MODEL, 'responses');
   add(
     trimBase(env.ALX_FREEAI_BASE_URL, FREEAI_BASE_URL),
     env.ALX_FREEAI_KEY,
     'ALX_FREEAI_KEY',
     AI_FREEAI_MODEL,
-    'chat',
   );
   add(
     trimBase(env.ALX_NOVITA_BASE_URL, NOVITA_BASE_URL),
     env.ALX_NOVITA_KEY,
     'ALX_NOVITA_KEY',
     AI_NOVITA_MODEL,
-    'chat',
+  );
+  add(
+    trimBase(env.EMIX_BASE_URL, EMIX_BASE_URL),
+    env.EMIX_API_KEY,
+    'EMIX_API_KEY',
+    AI_EMIX_MODEL,
+    'emix',
   );
   return attempts;
 }
@@ -134,90 +133,6 @@ interface SseAccum {
   reply: string;
   doneText: string;
   streamError: string;
-}
-
-function feedSseLine(acc: SseAccum, line: string, onDelta?: (delta: string) => void): void {
-  const t = line.trim();
-  if (!t.startsWith('data:')) return;
-  const data = t.slice(5).trim();
-  if (!data || data === '[DONE]') return;
-  try {
-    const ev = JSON.parse(data) as {
-      type?: string;
-      delta?: string;
-      text?: string;
-      error?: { message?: string };
-      response?: { error?: { message?: string }; output?: Array<{ content?: Array<{ text?: string }> }> };
-    };
-    if (ev.type === 'response.output_text.delta' && typeof ev.delta === 'string') {
-      acc.reply += ev.delta;
-      if (onDelta) onDelta(ev.delta);
-    } else if (ev.type === 'response.output_text.done' && typeof ev.text === 'string') acc.doneText += ev.text;
-    else if (ev.type === 'response.failed' || ev.type === 'error') {
-      acc.streamError = ev?.response?.error?.message || ev?.error?.message || 'upstream stream error';
-    } else if (ev.type === 'response.completed' && !acc.reply && !acc.doneText) {
-      const parts: string[] = [];
-      for (const item of ev.response?.output || []) {
-        for (const c of item.content || []) if (typeof c.text === 'string') parts.push(c.text);
-      }
-      if (parts.length) acc.doneText = parts.join('');
-    }
-  } catch {
-    // ignore non-JSON SSE lines
-  }
-}
-
-async function callResponses(
-  base: string,
-  key: string,
-  model: string,
-  input: string,
-  maxTokens: number,
-  onDelta?: (delta: string) => void,
-): Promise<StreamOutcome> {
-  const r = await fetch(`${base}/responses`, {
-    method: 'POST',
-    signal: AbortSignal.timeout(25000),
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, input, max_output_tokens: maxTokens, stream: true }),
-  });
-  if (!r.ok) {
-    const text = await r.text();
-    let detail = text.slice(0, 500);
-    try {
-      const j = JSON.parse(text) as { error?: { message?: string } };
-      if (j?.error?.message) detail = j.error.message;
-    } catch {
-      // keep raw text
-    }
-    return { ok: false, status: r.status, error: detail };
-  }
-  const acc: SseAccum = { reply: '', doneText: '', streamError: '' };
-  if (onDelta && r.body) {
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    let buf = '';
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let nl = buf.indexOf('\n');
-      while (nl >= 0) {
-        feedSseLine(acc, buf.slice(0, nl), onDelta);
-        buf = buf.slice(nl + 1);
-        nl = buf.indexOf('\n');
-      }
-    }
-    buf += dec.decode();
-    if (buf) feedSseLine(acc, buf, onDelta);
-  } else {
-    const text = await r.text();
-    for (const line of text.split(/\r?\n/)) feedSseLine(acc, line);
-  }
-  const reply = acc.reply || acc.doneText;
-  if (!reply && acc.streamError) return { ok: false, status: 502, error: acc.streamError };
-  if (!reply) return { ok: false, status: 502, error: 'empty reply from AI provider' };
-  return { ok: true, status: 200, reply: reply.trim() };
 }
 
 async function readHttpError(r: Response): Promise<string> {
@@ -321,6 +236,59 @@ async function callChat(
   return { ok: true, status: 200, reply: reply.trim() };
 }
 
+// Emix uses the OpenAI Responses API shape: POST {base}/codex/v1/responses with { model, input }.
+async function callEmix(
+  base: string,
+  key: string,
+  model: string,
+  input: string,
+  maxTokens: number,
+  onDelta?: (delta: string) => void,
+): Promise<StreamOutcome> {
+  const r = await fetch(`${base}/codex/v1/responses`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      input: [{ role: 'user', content: input }],
+      max_output_tokens: maxTokens,
+    }),
+  });
+  if (!r.ok) return { ok: false, status: r.status, error: await readHttpError(r) };
+  const j = (await r.json()) as Record<string, unknown>;
+  const reply = extractEmixReply(j);
+  if (!reply) return { ok: false, status: 502, error: 'empty reply from Emix' };
+  if (onDelta) onDelta(reply);
+  return { ok: true, status: 200, reply: reply.trim() };
+}
+
+function extractEmixReply(j: Record<string, unknown>): string {
+  if (typeof j.output_text === 'string' && j.output_text.trim()) return j.output_text.trim();
+  const out = j.output;
+  if (Array.isArray(out)) {
+    const parts: string[] = [];
+    for (const item of out) {
+      if (!item || typeof item !== 'object') continue;
+      const content = (item as { content?: unknown }).content;
+      if (Array.isArray(content)) {
+        for (const c of content) {
+          if (c && typeof c === 'object' && typeof (c as { text?: unknown }).text === 'string') {
+            parts.push((c as { text: string }).text);
+          }
+        }
+      }
+      if (typeof (item as { text?: unknown }).text === 'string') parts.push((item as { text: string }).text);
+    }
+    if (parts.length) return parts.join('\n').trim();
+  }
+  if (Array.isArray(j.choices)) {
+    const c = (j.choices as Array<{ message?: { content?: string } }>)[0]?.message?.content;
+    if (typeof c === 'string') return c.trim();
+  }
+  return '';
+}
+
 // Tries every configured key/provider in chain order. Retries the next entry on
 // any upstream error (auth, rate limit, model error) unless streamed text was
 // already sent, so the client never receives duplicate partial output.
@@ -329,10 +297,10 @@ async function respondWithFallback(
   input: string,
   maxOutputTokens: number,
   onDelta?: (delta: string) => void,
-): Promise<JarvisResult> {
+): Promise<AiResult> {
   const attempts = aiAttempts(env);
   if (!attempts.length) {
-    return { ok: false, status: 503, model: AI_MODEL, provider: JARVIS_BASE_URL, error: 'ALX_JARVIS_KEY is not set' };
+    return { ok: false, status: 503, model: AI_MODEL, provider: FREEAI_BASE_URL, error: 'ALX_FREEAI_KEY is not set' };
   }
   let last: StreamOutcome = { ok: false, status: 502, error: 'no model attempted' };
   let used = attempts[0];
@@ -346,10 +314,11 @@ async function respondWithFallback(
         }
       : undefined;
     try {
-      last =
-        a.protocol === 'responses'
-          ? await callResponses(a.provider, a.key, a.model, input, maxOutputTokens, cb)
-          : await callChat(a.provider, a.key, a.model, input, maxOutputTokens, cb);
+      if (a.kind === 'emix') {
+        last = await callEmix(a.provider, a.key, a.model, input, maxOutputTokens, cb);
+      } else {
+        last = await callChat(a.provider, a.key, a.model, input, maxOutputTokens, cb);
+      }
     } catch (e) {
       last = { ok: false, status: 502, error: e instanceof Error ? e.message : String(e) };
     }
@@ -359,16 +328,16 @@ async function respondWithFallback(
   return { ok: false, status: last.status || 502, model: used.model, provider: used.provider, error: last.error || 'AI request failed' };
 }
 
-export function jarvisRespond(env: AiEnv, input: string, maxOutputTokens = 1000): Promise<JarvisResult> {
+export function aiRespond(env: AiEnv, input: string, maxOutputTokens = 1000): Promise<AiResult> {
   return respondWithFallback(env, input, maxOutputTokens);
 }
 
-export function jarvisRespondStream(
+export function aiRespondStream(
   env: AiEnv,
   input: string,
   maxOutputTokens: number,
   onDelta: (delta: string) => void,
-): Promise<JarvisResult> {
+): Promise<AiResult> {
   return respondWithFallback(env, input, maxOutputTokens, onDelta);
 }
 
@@ -390,12 +359,12 @@ export function formatMarketRows(rows: Array<Record<string, unknown>>, generated
       continue;
     }
     lines.push(
-      `- ${r.label}${r.sub ? ' (' + r.sub + ')' : ''}: ${fmt(r.latest, String(r.unit || ''))} | تغییر ۷روزه: ${pct(r.change7)} | تغییر ۳۰روزه: ${pct(r.change30)} | منبع: ${r.src || '—'} | زمان: ${r.asOf || '—'}`,
+      `- ${r.label}${r.sub ? ' (' + r.sub + ')' : ''}: ${fmt(r.latest, String(r.unit || ''))} | تغییر روزانه: ${pct(r.change1)} | تغییر ۷روزه: ${pct(r.change7)} | تغییر ۳۰روزه: ${pct(r.change30)} | منبع: ${r.src || '—'} | زمان: ${r.asOf || '—'}`,
     );
     const ex = r.extra as Record<string, unknown> | undefined;
     if (ex && ex.latest !== null && ex.latest !== undefined) {
       lines.push(
-        `  ↳ ${ex.label}: ${fmt(ex.latest, String(ex.unit || ''))} | ۷روزه: ${pct(ex.change7)} | ۳۰روزه: ${pct(ex.change30)}`,
+        `  ↳ ${ex.label}: ${fmt(ex.latest, String(ex.unit || ''))} | روزانه: ${pct(ex.change1)} | ۷روزه: ${pct(ex.change7)} | ۳۰روزه: ${pct(ex.change30)}`,
       );
     }
   }
@@ -424,11 +393,24 @@ export function formatNewsList(items: AiNewsItem[], limit = 25): string {
 const SYSTEM =
   'تو دستیار هوشمند «ترمینال آلومینیوم ALX» هستی؛ متخصص بازار آلومینیوم، آلومینا، بوکسیت، انرژی، نرخ ارز و ریسک‌های عرضه و ژئوپلیتیک. ' +
   'همیشه فارسی روان، دقیق و ساختاریافته پاسخ بده. فقط بر پایهٔ داده‌های ارائه‌شده و دانش عمومی بازار تحلیل کن و هرگز عدد یا قیمتی را که در داده نیست نساز. ' +
-  'اگر داده‌ای موجود نیست صریح بگو. خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری.';
+  'پروتکل حداقل داده: همهٔ دادهٔ در دسترس در «داده‌های زندهٔ ترمینال» و «خلاصهٔ محاسبه‌شدهٔ سرور» آمده است. حتی اگر داده کم یا ناقص است، از همهٔ بخش‌های موجود برای بیشترین پاسخ معتبر و مفید استفاده کن؛ پوزش تکراری یا امتناع کامل ننویس و بخش ناموجود را فقط کوتاه به‌عنوان «محدودیت داده» ذکر کن. ' +
+  'اعداد مشتق داخل «خلاصهٔ محاسبه‌شدهٔ سرور» (پوشش، تازگی، رتبه‌ها، همبستگی، اسپرد، جایگاه در بازه) معتبرند؛ از آن‌ها استفاده کن و با واژهٔ «محاسبه‌شده» مشخص کن. هیچ عدد جدیدی نساز و عددی خارج از داده‌های زنده و این خلاصه ننویس. ' +
+  'برای عددهای مهم، منبع و زمان داده را ذکر کن و اگر داده قدیمی است بگو. سطح اطمینان پاسخ را با پوشش داده و تازگی آن مرتبط کن. ' +
+  'اگر خبری در دسترس نیست، علت را از داده‌ها با قید «محتمل» بگو و به خبر خاصی نسبت نده. خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری.';
 
 const TRANSLATE =
   'تو مترجم حرفه‌ای اخبار مالی و کالایی به فارسی هستی. عنوان و خلاصهٔ خبر زیر را دقیق و روان به فارسی ترجمه کن، اصطلاحات تخصصی را درست معادل‌سازی کن و سپس در یک خط پیامد احتمالی خبر را برای بازار آلومینیوم و آلومینا بنویس. ' +
+  'اگر خلاصه داده نشده، آن را نساز. ' +
   'قالب پاسخ را دقیقاً این‌گونه نگه دار:\nعنوان: ...\nخلاصه: ...\nپیامد: ...';
+
+const TRANSLATE_FULL =
+  'تو مترجم حرفه‌ای اخبار مالی و کالایی به فارسی هستی. متن کامل خبر زیر را دقیق، روان و کامل به فارسی ترجمه کن. ' +
+  'عنوان‌ها، اعداد، درصدها، نام شرکت‌ها و واحدها را حفظ کن و چیزی به متن اضافه یا از آن حذف نکن. ' +
+  'خروجی فقط ترجمهٔ فارسی متن باشد.';
+
+export function buildFullTextTranslateInput(text: string, title = ''): string {
+  return `${TRANSLATE_FULL}\n\n${title ? 'عنوان خبر: ' + title + '\n\n' : ''}متن خبر:\n${text}`;
+}
 
 export function buildAiInput(
   body: AiRequest,
@@ -443,6 +425,10 @@ export function buildAiInput(
     const title = String(item?.title || prompt || '').slice(0, 2000);
     const summary = String(item?.summary || '').slice(0, 3000);
     const src = String(item?.src || '');
+    const fullText = String(item?.text || '').trim().slice(0, 12000);
+    if (fullText) {
+      return { task, input: buildFullTextTranslateInput(fullText, title), maxTokens: 2500 };
+    }
     const input =
       `${TRANSLATE}\n\nخبر:\nعنوان: ${title}\n${summary ? 'خلاصه: ' + summary + '\n' : ''}${src ? 'منبع: ' + src + '\n' : ''}`;
     return { task, input, maxTokens: 700 };
@@ -452,7 +438,7 @@ export function buildAiInput(
     const input =
       `${SYSTEM}\n\n` +
       `مأموریت: از میان آخرین خبرهای زیر، یک خلاصهٔ یکپارچه و تحلیل‌شده بنویس. خبرها را موضوعی گروه‌بندی کن (عرضه/آلومینا، تقاضا/چین، سیاست و تعرفه، انرژی و حمل، کلان و ارز)، خبرها و رویدادهای مهم را برجسته کن، سوگیری کلی بازار را مشخص کن و در پایان فهرست کوتاهی از موارد نیازمند پایش بده. ` +
-      `فقط از همین خبرها و داده‌های بازار استفاده کن.\n\n` +
+      `فقط از همین خبرها و داده‌های بازار استفاده کن. اگر خبر یا داده کم است، از همان مقدار موجود بیشترین تحلیل معتبر را بده و کمبود را فقط کوتاه ذکر کن.\n\n` +
       `داده‌های زندهٔ بازار:\n${data.market || '—'}\n\n` +
       `آخرین خبرها:\n${data.news || '—'}\n` +
       `${prompt ? '\nتمرکز درخواستی کاربر: ' + prompt + '\n' : ''}\nپاسخ فارسی:`;
@@ -462,8 +448,8 @@ export function buildAiInput(
   if (task === 'market') {
     const input =
       `${SYSTEM}\n\n` +
-      `مأموریت: تحلیل یکپارچهٔ وضعیت فعلی بازار را در چهار بخش بنویس: ۱) تصویر کلی ۲) تغییرات و واگرایی‌های مهم (به تغییرات ۷ و ۳۰ روزه و منبع هر شاخص اشاره کن) ۳) محرک‌ها و ریسک‌های پیشرو ۴) موارد نیازمند پایش. ` +
-      `اگر ردیفی بدون داده است آن را به‌عنوان محدودیت داده ذکر کن.\n\n` +
+      `مأموریت: تحلیل یکپارچهٔ وضعیت فعلی بازار را در چهار بخش بنویس: ۱) تصویر کلی ۲) تغییرات و واگرایی‌های مهم (به تغییرات روزانه، ۷ و ۳۰ روزه و منبع هر شاخص اشاره کن) ۳) محرک‌ها و ریسک‌های پیشرو ۴) موارد نیازمند پایش. ` +
+      `اگر ردیفی بدون داده است آن را به‌عنوان محدودیت داده ذکر کن. اگر داده کم است، با همان دادهٔ موجود پاسخ کامل بده و از بخش‌های «خلاصهٔ محاسبه‌شدهٔ سرور» و داده‌های محاسبه‌شدهٔ موتور تحلیل استفاده کن.\n\n` +
       `داده‌های زندهٔ بازار:\n${data.market || '—'}\n` +
       `${prompt ? '\nتمرکز درخواستی کاربر: ' + prompt + '\n' : ''}\nپاسخ فارسی:`;
     return { task, input, maxTokens: 1500 };
@@ -479,7 +465,7 @@ export function buildAiInput(
     `داده‌های زندهٔ ترمینال (منبع معتبر همین برنامه):\n${data.market || '—'}\n\n` +
     `آخرین خبرها:\n${data.news || '—'}\n\n` +
     `${hist ? 'گفتگوی قبلی:\n' + hist + '\n\n' : ''}` +
-    `قواعد پاسخ داده‌محور: اگر پاسخ به مقدار، تغییر یا مقایسهٔ شاخص‌ها مربوط است، حتماً یک جدول کوچک Markdown با ستون‌های «شاخص | مقدار | تغییر ۷ روزه | تغییر ۳۰ روزه | منبع» بده و نام همان ردیف‌های دادهٔ زندهٔ بالا را ذکر کن. فقط اعداد موجود در دادهٔ بالا را بنویس و هیچ عددی نساز. اگر داده‌ای برای بخشی از پرسش نیست صریح بگو.\n\n` +
+    `قواعد پاسخ داده‌محور: اگر پاسخ به مقدار، تغییر یا مقایسهٔ شاخص‌ها مربوط است، حتماً یک جدول کوچک Markdown با ستون‌های «شاخص | مقدار | تغییر روزانه | تغییر ۷ روزه | تغییر ۳۰ روزه | منبع» بده و نام همان ردیف‌های دادهٔ زندهٔ بالا را ذکر کن. فقط اعداد موجود در دادهٔ بالا یا «خلاصهٔ محاسبه‌شدهٔ سرور» را بنویس و هیچ عددی نساز. اگر فقط بخشی از داده موجود است، با همان بخش پاسخ کامل و معتبر بده و بخش ناموجود را در یک بند کوتاه «محدودیت داده» بنویس. حقایق مشتق خلاصهٔ سرور را با واژهٔ «محاسبه‌شده» مشخص کن.\n\n` +
     `درخواست کاربر:\n${prompt || 'وضعیت بازار را خلاصه کن'}\n\nپاسخ فارسی:`;
   return { task, input, maxTokens: 1200 };
 }
@@ -498,7 +484,7 @@ export interface ExplainResult {
 
 const EXPLAIN_SYSTEM =
   SYSTEM +
-  ' در این حالت فقط دادهٔ ارائه‌شده را توضیح می‌دهی. هیچ عدد، قیمت، تاریخ یا درصدی که در دادهٔ ارائه‌شده نیست نساز. اگر دادهٔ لازم نیست صریح بگو.';
+  ' در این حالت فقط دادهٔ ارائه‌شده را توضیح می‌دهی. هیچ عدد، قیمت، تاریخ یا درصدی که در دادهٔ ارائه‌شده نیست نساز. اگر دادهٔ لازم نیست صریح بگو، اما از داده‌های موجود و خلاصهٔ محاسبه‌شدهٔ سرور بیشترین توضیح معتبر را بده.';
 
 function pctText(v: unknown): string {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
@@ -528,6 +514,7 @@ function rowBlock(row: Record<string, unknown>): string {
     `آخرین مقدار: ${row.latest ?? '—'}${unit ? ` ${unit}` : ''}`,
     `زمان داده: ${row.asOf || '—'}`,
     `منبع: ${row.src || '—'}`,
+    `تغییر روزانه: ${pctText(row.change1)}${row.delta1 !== null && row.delta1 !== undefined ? ` (تغییر مقدار: ${row.delta1})` : ''}`,
     `تغییر ۷ روزه: ${pctText(row.change7)}${row.delta7 !== null && row.delta7 !== undefined ? ` (تغییر مقدار: ${row.delta7})` : ''}`,
     `تغییر ۳۰ روزه: ${pctText(row.change30)}${row.delta30 !== null && row.delta30 !== undefined ? ` (تغییر مقدار: ${row.delta30})` : ''}`,
     `سری ۳۰ روزه (تاریخ: مقدار): ${seriesLine(row.series30)}`,
@@ -537,7 +524,7 @@ function rowBlock(row: Record<string, unknown>): string {
   }
   if (ex && ex.latest !== null && ex.latest !== undefined) {
     lines.push(
-      `شاخص مکمل — ${ex.label || '—'}: آخرین ${ex.latest}${ex.unit ? ` ${ex.unit}` : ''} | تغییر ۷ روزه ${pctText(ex.change7)} | تغییر ۳۰ روزه ${pctText(ex.change30)} | منبع ${ex.src || '—'} | سری ۳۰ روزه: ${seriesLine(ex.series30)}`,
+      `شاخص مکمل — ${ex.label || '—'}: آخرین ${ex.latest}${ex.unit ? ` ${ex.unit}` : ''} | تغییر روزانه ${pctText(ex.change1)} | تغییر ۷ روزه ${pctText(ex.change7)} | تغییر ۳۰ روزه ${pctText(ex.change30)} | منبع ${ex.src || '—'} | سری ۳۰ روزه: ${seriesLine(ex.series30)}`,
     );
   }
   return lines.join('\n');
@@ -617,7 +604,7 @@ export function buildExplainInput(
       `تغییر نسبت به نقطهٔ بعد: ${next !== null ? `${v} → ${next} (${pctText(nextPct)})` : 'آخرین نقطهٔ بازه است'}`,
       `تغییر از ابتدای بازه تا این نقطه: ${pctText(fromFirst)} (پایه: ${first})`,
       `سقف / کف بازه: ${hi} / ${lo}؛ جایگاه این نقطه در بازه: ${pos}٪`,
-      `آخرین مقدار فعلی شاخص: ${row.latest ?? '—'}${unit ? ` ${unit}` : ''} | تغییر ۷ روزه ${pctText(row.change7)} | تغییر ۳۰ روزه ${pctText(row.change30)} | منبع ${row.src || '—'} | زمان ${row.asOf || '—'}`,
+      `آخرین مقدار فعلی شاخص: ${row.latest ?? '—'}${unit ? ` ${unit}` : ''} | تغییر روزانه ${pctText(row.change1)} | تغییر ۷ روزه ${pctText(row.change7)} | تغییر ۳۰ روزه ${pctText(row.change30)} | منبع ${row.src || '—'} | زمان ${row.asOf || '—'}`,
       `سری کامل بازه (تاریخ: مقدار): ${seriesLine(series, date)}`,
     ].join('\n');
     const input =
@@ -751,13 +738,13 @@ function liveAllowedNumbers(rows: Array<Record<string, unknown>>): number[] {
       if (m) m.forEach(add);
     }
     if (String(r.status) !== 'ok') continue;
-    for (const k of ['latest', 'change7', 'change30', 'delta7', 'delta30', 'bid', 'ask']) add(r[k]);
+    for (const k of ['latest', 'change1', 'change7', 'change30', 'delta1', 'delta7', 'delta30', 'bid', 'ask']) add(r[k]);
     for (const k of ['series7', 'series30']) {
       const arr = r[k];
       if (Array.isArray(arr)) for (const p of arr) if (Array.isArray(p)) add(p[1]);
     }
     if (ex) {
-      for (const k of ['latest', 'change7', 'change30', 'delta7', 'delta30']) add(ex[k]);
+      for (const k of ['latest', 'change1', 'change7', 'change30', 'delta1', 'delta7', 'delta30']) add(ex[k]);
       const es = ex.series30;
       if (Array.isArray(es)) for (const p of es) if (Array.isArray(p)) add(p[1]);
     }
@@ -866,7 +853,7 @@ function vizDataPack(rows: Array<Record<string, unknown>>, generatedAt?: string)
       off.push(label);
       continue;
     }
-    ok.push(`- ${label}${r.sub ? ` (${r.sub})` : ''} | کلید: ${r.key || '—'} | واحد: ${r.unit || '—'} | آخرین مقدار: ${r.latest ?? '—'} | زمان: ${r.asOf || '—'} | منبع: ${r.src || '—'} | تغییر ۷ روزه: ${vizFmtPct(r.change7)} (دلتا ${r.delta7 ?? '—'}) | تغییر ۳۰ روزه: ${vizFmtPct(r.change30)} (دلتا ${r.delta30 ?? '—'})`);
+    ok.push(`- ${label}${r.sub ? ` (${r.sub})` : ''} | کلید: ${r.key || '—'} | واحد: ${r.unit || '—'} | آخرین مقدار: ${r.latest ?? '—'} | زمان: ${r.asOf || '—'} | منبع: ${r.src || '—'} | تغییر روزانه: ${vizFmtPct(r.change1)} (دلتا ${r.delta1 ?? '—'}) | تغییر ۷ روزه: ${vizFmtPct(r.change7)} (دلتا ${r.delta7 ?? '—'}) | تغییر ۳۰ روزه: ${vizFmtPct(r.change30)} (دلتا ${r.delta30 ?? '—'})`);
     const s30 = vizSeriesText(r.series30);
     if (s30 !== '—') ok.push(`  سری ۳۰ روزه (تاریخ:مقدار): ${s30}`);
     if (r.bid !== null && r.bid !== undefined && r.ask !== null && r.ask !== undefined) {
@@ -1054,22 +1041,32 @@ export function parseMindmapReply(
 
 // Deterministic charts/mind maps built only from live rows, used if the model output cannot be validated.
 export function fallbackChart(rows: Array<Record<string, unknown>>): AiChartSpec | null {
-  const ok = rows
-    .filter((r) => String(r.status) === 'ok' && r.change30 !== null && r.change30 !== undefined && Number.isFinite(Number(r.change30)))
-    .sort((a, b) => Math.abs(Number(b.change30)) - Math.abs(Number(a.change30)))
-    .slice(0, 8);
-  if (!ok.length) return null;
+  // Use the longest change window that has real data, so a sparse feed still gives a valid chart.
+  const windows: Array<{ key: 'change30' | 'change7' | 'change1'; title: string; name: string }> = [
+    { key: 'change30', title: 'تغییر ۳۰ روزهٔ شاخص‌های متصل', name: 'تغییر ۳۰ روزه' },
+    { key: 'change7', title: 'تغییر ۷ روزهٔ شاخص‌های متصل', name: 'تغییر ۷ روزه' },
+    { key: 'change1', title: 'تغییر روزانهٔ شاخص‌های متصل', name: 'تغییر روزانه' },
+  ];
   const short = (s: string) => (s.length > 42 ? s.slice(0, 42) + '…' : s);
-  return {
-    type: 'chart',
-    kind: 'bar',
-    title: 'تغییر ۳۰ روزهٔ شاخص‌های متصل',
-    subtitle: 'مرتب‌شده بر اساس بزرگی تغییر (درصد)',
-    unit: '٪',
-    labels: ok.map((r) => short(String(r.label || r.key || '—'))),
-    series: [{ name: 'تغییر ۳۰ روزه', values: ok.map((r) => Number(r.change30)), unit: '٪' }],
-    note: 'این نمودار به‌صورت خودکار از دادهٔ زندهٔ ترمینال ساخته شد.',
-  };
+  for (const w of windows) {
+    const items = rows
+      .map((r) => ({ r, v: r[w.key] === null || r[w.key] === undefined ? NaN : Number(r[w.key]) }))
+      .filter((x) => String(x.r.status) === 'ok' && Number.isFinite(x.v))
+      .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))
+      .slice(0, 8);
+    if (!items.length) continue;
+    return {
+      type: 'chart',
+      kind: 'bar',
+      title: w.title,
+      subtitle: 'مرتب‌شده بر اساس بزرگی تغییر (درصد)',
+      unit: '٪',
+      labels: items.map((x) => short(String(x.r.label || x.r.key || '—'))),
+      series: [{ name: w.name, values: items.map((x) => x.v), unit: '٪' }],
+      note: 'این نمودار به‌صورت خودکار از دادهٔ زندهٔ ترمینال ساخته شد.',
+    };
+  }
+  return null;
 }
 
 export function fallbackMindmap(rows: Array<Record<string, unknown>>): AiMindmapSpec {
@@ -1120,12 +1117,12 @@ export const INSIGHT_TASKS = ['compare', 'anomaly', 'waterfall', 'sensitivity', 
 
 const INSIGHT_SYSTEM =
   SYSTEM +
-  ' در این حالت فقط بر پایهٔ دادهٔ ارائه‌شده تحلیل می‌کنی. هیچ عدد، قیمت، تاریخ یا درصدی که در داده یا ورودی ارائه‌شده نیست نساز و عدد جدید محاسبه نکن. اگر دادهٔ لازم نیست یا خبر مرتبطی در فهرست نیست، صریح بگو.';
+  ' در این حالت فقط بر پایهٔ دادهٔ ارائه‌شده تحلیل می‌کنی. هیچ عدد، قیمت، تاریخ یا درصدی که در داده یا ورودی ارائه‌شده نیست نساز و عدد جدید محاسبه نکن (به‌جز اعداد داخل خلاصهٔ محاسبه‌شدهٔ سرور که باید «محاسبه‌شده» نامیده شوند). اگر دادهٔ لازم نیست یا خبر مرتبطی در فهرست نیست، صریح بگو و با داده‌های موجود بیشترین تحلیل معتبر را بده.';
 
 function insightRowLine(r: Record<string, unknown>): string {
   const ex = r.extra as Record<string, unknown> | null | undefined;
   const parts = [
-    `- ${r.label || r.key || '—'} | کلید: ${r.key || '—'} | واحد: ${r.unit || '—'} | آخرین: ${r.latest ?? '—'} | زمان: ${r.asOf || '—'} | منبع: ${r.src || '—'} | تغییر ۷ روزه: ${vizFmtPct(r.change7)} | تغییر ۳۰ روزه: ${vizFmtPct(r.change30)}`,
+    `- ${r.label || r.key || '—'} | کلید: ${r.key || '—'} | واحد: ${r.unit || '—'} | آخرین: ${r.latest ?? '—'} | زمان: ${r.asOf || '—'} | منبع: ${r.src || '—'} | تغییر روزانه: ${vizFmtPct(r.change1)} | تغییر ۷ روزه: ${vizFmtPct(r.change7)} | تغییر ۳۰ روزه: ${vizFmtPct(r.change30)}`,
   ];
   if (ex && ex.latest !== null && ex.latest !== undefined) {
     parts.push(`  شاخص مکمل — ${ex.label || '—'}: ${ex.latest} ${ex.unit || ''} | تغییر ۷ روزه ${vizFmtPct(ex.change7)} | تغییر ۳۰ روزه ${vizFmtPct(ex.change30)}`);

@@ -72,7 +72,7 @@ const REST_FALLBACK = `
   function restStart() {
     if (REST.timer) return;
     void restPull(!REST.booted);
-    REST.timer = setInterval(() => { void restPull(false); }, 60000);
+    REST.timer = setInterval(() => { void restPull(false); }, 30000);
   }
   function restStop() { if (REST.timer) { clearInterval(REST.timer); REST.timer = 0; } }
 `;
@@ -129,12 +129,12 @@ const FOCUS_CSS = `<style id="alx-focus-css">
 const FOCUS_HTML = `${FOCUS_CSS}
 <div id="alxF">
   <div class="fh">
-    <div><b>TERMINAL ⟩ مانیتور درخواستی بازار</b><small id="alxFs">نرخ بهره و بازده آمریکا · آلومینا و آلومینیوم شانگهای · آلومینیوم لندن · SMM</small></div>
+    <div><b>TERMINAL ⟩ مانیتور کامل شاخص‌ها</b><small id="alxFs">همهٔ شاخص‌های متصل کاتالوگ · تغییر روزانه، ۷ روزه و ۳۰ روزه · SMM</small></div>
     <div class="fa"><label><input type="checkbox" id="alxAll"> نمایش همهٔ پنل‌ها</label><span id="alxUpd">—</span><button id="alxR" type="button">به‌روزرسانی</button></div>
   </div>
   <div class="rank" id="alxRank"></div>
-  <div class="tw"><table><thead><tr><th>شاخص</th><th>آخرین مقدار</th><th class="c7">۷ روزه</th><th class="c30">۳۰ روزه</th><th class="c7">روند ۷ روز</th><th class="c30">روند ۳۰ روز</th></tr></thead><tbody id="alxTb"><tr><td colspan="6" class="fl">در حال دریافت…</td></tr></tbody></table></div>
-  <div class="foot" id="alxFnote">هر ردیف: آخرین مقدار، تغییر ۷ روزه و ۳۰ روزه، و نمودار روند همان بازه. برای دیدن نمودار بزرگ ۳۰ روزه روی «نمای بزرگ» یا خود نمودار بزنید.</div>
+  <div class="tw"><table><thead><tr><th>شاخص</th><th>آخرین مقدار</th><th class="c1">روزانه</th><th class="c7">۷ روزه</th><th class="c30">۳۰ روزه</th><th class="c7">روند ۷ روز</th><th class="c30">روند ۳۰ روز</th></tr></thead><tbody id="alxTb"><tr><td colspan="7" class="fl">در حال دریافت…</td></tr></tbody></table></div>
+  <div class="foot" id="alxFnote">هر ردیف: آخرین مقدار، تغییر روزانه، ۷ روزه و ۳۰ روزه، و نمودار روند همان بازه. برای دیدن نمودار بزرگ ۳۰ روزه روی «نمای بزرگ» یا خود نمودار بزنید.</div>
 </div>
 <div id="alxBig" hidden>
   <div class="bx" role="dialog" aria-modal="true" aria-labelledby="alxBigT">
@@ -176,8 +176,8 @@ const FOCUS_JS = `
       '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.4"></polyline></svg>';
   }
   function alxPct(row, win) {
-    const pct = win === 7 ? row.change7 : row.change30;
-    const del = win === 7 ? row.delta7 : row.delta30;
+    const pct = win === 1 ? row.change1 : win === 7 ? row.change7 : row.change30;
+    const del = win === 1 ? row.delta1 : win === 7 ? row.delta7 : row.delta30;
     if (pct === null || pct === undefined) return '<span class="fl">—</span>';
     const cls = (row.unit === '%' ? del : pct) > 0 ? 'up' : (row.unit === '%' ? del : pct) < 0 ? 'dn' : 'fl';
     const txt = row.unit === '%' ? (del > 0 ? '+' : '') + Number(del).toFixed(3) + ' ص' : (pct > 0 ? '+' : '') + pct + '٪';
@@ -194,7 +194,7 @@ const FOCUS_JS = `
       const c30 = (r.change30 || 0) >= 0 ? '#0f8a5f' : '#c0392b';
       if (r.status !== 'ok') {
         html += '<tr class="off"><td>' + r.label + '<span class="sr">' + r.sub + '</span></td>' +
-          '<td colspan="5" class="fl">' + r.note + '</td></tr>';
+          '<td colspan="6" class="fl">' + r.note + '</td></tr>';
         continue;
       }
       const bidask = (r.bid && r.ask) ? '<span class="sr">خرید ' + alxFmt(r.bid) + ' / فروش ' + alxFmt(r.ask) + '</span>' : '';
@@ -202,6 +202,7 @@ const FOCUS_JS = `
         '<button class="big" type="button" data-k="' + r.key + '" title="نمودار بزرگ ۳۰ روزه">نمای بزرگ ↗</button></td>' +
         '<td class="v">' + alxFmt(r.latest) + '<span class="u">' + r.unit + '</span>' + bidask +
         '<span class="sr">' + (r.src || '') + (r.asOf ? ' · ' + String(r.asOf).slice(0, 16).replace('T', ' ') : '') + '</span></td>' +
+        '<td class="d s1">' + alxPct(r, 1) + '</td>' +
         '<td class="d s7">' + alxPct(r, 7) + '</td>' +
         '<td class="d s30">' + alxPct(r, 30) + '</td>' +
         '<td class="s7 sp" data-k="' + r.key + '">' + alxSpark(r.series7, c7) + '</td>' +
@@ -210,6 +211,7 @@ const FOCUS_JS = `
         html += '<tr class="sub"><td>↳ ' + r.extra.label + '</td>' +
           '<td class="v">' + alxFmt(r.extra.latest) + '<span class="u">' + r.extra.unit + '</span>' +
           '<span class="sr">' + (r.extra.src || '') + '</span></td>' +
+          '<td class="d s1">' + alxPct({unit: r.extra.unit, change1: r.extra.change1, delta1: r.extra.delta1}, 1) + '</td>' +
           '<td class="d s7">' + alxPct({unit: r.extra.unit, change7: r.extra.change7, delta7: r.extra.delta7}, 7) + '</td>' +
           '<td class="d s30">' + alxPct({unit: r.extra.unit, change30: r.extra.change30, delta30: r.extra.delta30}, 30) + '</td>' +
           '<td class="s7"></td><td class="s30">' + alxSpark(r.extra.series30, '#6b7280') + '</td></tr>';
@@ -227,7 +229,7 @@ const FOCUS_JS = `
     const u = document.getElementById('alxUpd');
     if (u) u.textContent = 'به‌روزرسانی: ' + new Date().toLocaleTimeString('en-GB');
     const n = document.getElementById('alxFnote');
-    if (n) n.innerHTML = 'بازهٔ مقایسه: ' + j.window.from + ' تا ' + j.window.to + ' · ' + rows.filter(r => r.status === 'ok').length + ' ردیف متصل از ' + rows.length + ' ردیف درخواستی · منبع‌های بدون دسترسی رایگان با برچسب خاکستری نشان داده می‌شوند.';
+    if (n) n.innerHTML = 'بازهٔ مقایسه: ' + j.window.from + ' تا ' + j.window.to + ' · ' + rows.filter(r => r.status === 'ok').length + ' شاخص متصل' + (j.coverage ? ' از ' + j.coverage.catalog + ' شاخص کاتالوگ' : ' از ' + rows.length + ' ردیف') + ' · تغییر روزانه از آخرین نقطهٔ تاریخچه یا تغییر اعلامی منبع محاسبه می‌شود.';
     if (ALXF.sel) alxBigRender();
   }
   // ---------- large 30-day view + two-indicator comparison
@@ -365,7 +367,7 @@ const FOCUS_JS = `
       alxRender(await r.json());
     } catch (e) {
       const tb = document.getElementById('alxTb');
-      if (tb) tb.innerHTML = '<tr><td colspan="6" class="fl">دریافت داده ناموفق: ' + e.message + '</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="7" class="fl">دریافت داده ناموفق: ' + e.message + '</td></tr>';
     } finally { ALXF.busy = false; }
   }
   function alxPanels(show) {
@@ -401,7 +403,7 @@ const FOCUS_JS = `
     }
     alxPanels(false);
     void alxPull();
-    ALXF.timer = setInterval(() => { void alxPull(); }, 60000);
+    ALXF.timer = setInterval(() => { void alxPull(); }, 30000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alxStart); else alxStart();
 `;

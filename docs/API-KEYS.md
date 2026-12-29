@@ -12,16 +12,17 @@
 | `ALX_NEWSAPI_KEY` | خبرهای آلومینیوم و آلومینا | https://newsapi.org/register | رایگان، ۱۰۰ درخواست در روز، فقط برای توسعه. |
 | `ALX_NAVASAN_KEY` | نرخ دلار بازار آزاد و حواله | https://t.me/navasan_contact_bot | رایگان، حدود ۱۲۰ درخواست در ماه. باید در ربات تلگرام ثبت‌نام کنید. |
 | `ALX_GATEWAY_TOKEN` | قفل داخلی درگاه برای داشبورد و REST | خودتان می‌سازید | یک رشتهٔ تصادفی طولانی. فروشنده ندارد. |
-| `ALX_JARVIS_KEY` | دستیار هوشمند، ترجمه و تحلیل خبر و تحلیل بازار (`/api/ai/chat` و `/api/ai/test`) | https://jarvisai.to | Responses API با `stream: true`، مدل `gpt-6-astra`. لینک اول زنجیرهٔ جایگزین. |
-| `ALX_JARVIS_KEY_2`، `ALX_JARVIS_KEY_3`، `ALX_JARVIS_KEY_4` | کلیدهای یدکی Jarvis | https://jarvisai.to | اختیاری. اگر کلید اصلی خطا داد، به ترتیب امتحان می‌شوند (مدل `gpt-6-astra`). |
-| `ALX_FREEAI_KEY` | جایگزین دوم هوش مصنوعی | https://api.freeaiapikey.com | Chat Completions، مدل `openai/gpt-6-sol`. |
-| `ALX_NOVITA_KEY` | جایگزین سوم هوش مصنوعی | https://api.novita.ai/v3/openai | Chat Completions، مدل `deepseek/deepseek-v4.1-flash-1214`. |
+| `ALX_FREEAI_KEY` | دستیار هوشمند، ترجمه و تحلیل خبر و تحلیل بازار (`/api/ai/chat` و `/api/ai/test`) | https://api.freeaiapikey.com | Chat Completions، مدل `openai/gpt-6-sol`. لینک اول زنجیرهٔ جایگزین. |
+| `ALX_NOVITA_KEY` | جایگزین دوم هوش مصنوعی | https://api.novita.ai/v3/openai | Chat Completions، مدل `deepseek/deepseek-v4.1-flash-1214`. |
 | `TAVILY_API_KEY` | جست‌وجوی وب و استخراج متن با Tavily (خبر، شاخص‌ها، داده‌های شکاف پلتفرم) | https://app.tavily.com | کلید با `tvly-` شروع می‌شود. |
 | `FIRECRAWL_API_KEY` | جست‌وجو و استخراج صفحه با Firecrawl (خبر، قیمت شرکت‌ها، متن کامل منابع) | https://www.firecrawl.dev/app | کلید با `fc-` شروع می‌شود. |
+| `EXA_API_KEY` | جست‌وجوی وب با Exa (خبر، شاخص‌ها، کشف منابع قیمت شرکت‌های چینی) | https://dashboard.exa.ai | کلید `x-api-key` برای `POST https://api.exa.ai/search`. |
+| `EMIX_API_KEY` | دستیار هوشمند Emix (مدل `gpt-6-astra`) | https://api.emix.ai | Responses API: `POST https://api.emix.ai/codex/v1/responses` با `{ model, input }`. |
+| `TWELVEDATA_API_KEY` | دادهٔ بازار (FX/کامودیتی) با Twelve Data | https://twelvedata.com | پایهٔ API `https://api.twelvedata.com`، احراز هویت با `apikey` یا هدر `Authorization: apikey`. |
 
 ### زنجیرهٔ جایگزین هوش مصنوعی
 
-ترتیب تلاش در `src/ai.ts` (`aiAttempts`): `ALX_JARVIS_KEY` با `gpt-6-astra` ← `ALX_JARVIS_KEY_2` ← `ALX_JARVIS_KEY_3` ← `ALX_JARVIS_KEY_4` ← `ALX_FREEAI_KEY` با `openai/gpt-6-sol` ← `ALX_NOVITA_KEY` با `deepseek/deepseek-v4.1-flash-1214`. هر کلیدی که در Secrets نباشد رد می‌شود. اگر پاسخی از یک ارائه‌دهنده خطا داد، نوبت به ارائه‌دهندهٔ بعدی می‌رسد؛ مگر اینکه بخشی از پاسخ stream قبلاً برای کاربر فرستاده شده باشد.
+ترتیب تلاش در `src/ai.ts` (`aiAttempts`): `ALX_FREEAI_KEY` با `openai/gpt-6-sol` ← `ALX_NOVITA_KEY` با `deepseek/deepseek-v4.1-flash-1214` ← `EMIX_API_KEY` با `gpt-6-astra` (Emix Responses API). هر کلیدی که در Secrets نباشد رد می‌شود. اگر پاسخی از یک ارائه‌دهنده خطا داد، نوبت به ارائه‌دهندهٔ بعدی می‌رسد؛ مگر اینکه بخشی از پاسخ stream قبلاً برای کاربر فرستاده شده باشد.
 
 ### نحوهٔ استفاده
 
@@ -72,11 +73,13 @@
 
 ### مسیرهای API
 
+- `GET /api/focus` — آخرین مقدار و تغییر روزانه، ۷ روزه و ۳۰ روزهٔ همهٔ شاخص‌های متصل کاتالوگ (بدون کلید).
 - `GET /api/research/status` — وضعیت کلیدها و فهرست نیازهای داده.
 - `GET /api/research/catalog` — فهرست شاخص‌های نیازمند تحقیق و کوئری‌های آماده.
 - `GET /api/research/missing` — ردیف‌های `off` صفحهٔ ترمینال + وضعیت منابع.
 - `GET /api/research/search?q=...&limit=8&topic=news` — جست‌وجوی ترکیبی Tavily + Firecrawl.
 - `POST /api/research/extract` با بدنهٔ `{ "url": "..." }` یا `{ "query": "..." }` — متن کامل صفحه‌ها (Firecrawl، با جایگزین Tavily).
+- `POST /api/news/article` با بدنهٔ `{ "url": "...", "translate": true }` — متن کامل یک خبر برای نمایش در میز عامل و ترجمهٔ فارسی آن با AI. اگر کلید Firecrawl یا Tavily نباشد، متن مستقیم از صفحه گرفته می‌شود.
 - `GET /api/research/instrument?id=smm_ao` — جست‌وجو و استخراج برای یک شاخص از کاتالوگ، همراه با اعداد کاندید با واحد و منبع.
 
 ### خبریابی خودکار

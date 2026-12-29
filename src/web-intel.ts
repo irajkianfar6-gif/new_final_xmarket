@@ -9,15 +9,17 @@
 export interface WebIntelEnv {
   TAVILY_API_KEY?: string;
   FIRECRAWL_API_KEY?: string;
+  EXA_API_KEY?: string;
+  TWELVEDATA_API_KEY?: string;
 }
 
-export type WebProvider = 'tavily' | 'firecrawl';
+export type WebProvider = 'tavily' | 'firecrawl' | 'exa';
 
 export interface WebIntelStatus {
   ready: boolean;
-  providers: { tavily: boolean; firecrawl: boolean };
+  providers: { tavily: boolean; firecrawl: boolean; exa: boolean; twelvedata: boolean };
   missing: string[];
-  endpoints: { tavily: string; firecrawl: string };
+  endpoints: { tavily: string; firecrawl: string; exa: string; twelvedata: string };
 }
 
 export interface WebSearchOptions {
@@ -49,7 +51,7 @@ export interface WebSearchResult {
   query: string;
   generatedAt: string;
   results: WebSearchHit[];
-  providers: { tavily: ProviderOutcome; firecrawl: ProviderOutcome };
+  providers: { tavily: ProviderOutcome; firecrawl: ProviderOutcome; exa: ProviderOutcome };
 }
 
 export interface WebDocument {
@@ -113,6 +115,8 @@ export interface ResearchInstrumentResult {
 
 const TAVILY_BASE = 'https://api.tavily.com';
 const FIRECRAWL_BASE = 'https://api.firecrawl.dev/v2';
+const EXA_BASE = 'https://api.exa.ai';
+const TWELVEDATA_BASE = 'https://api.twelvedata.com';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -128,14 +132,18 @@ function trimKey(value: string | undefined): string {
 export function webIntelStatus(env: WebIntelEnv): WebIntelStatus {
   const tavily = Boolean(trimKey(env?.TAVILY_API_KEY));
   const firecrawl = Boolean(trimKey(env?.FIRECRAWL_API_KEY));
+  const exa = Boolean(trimKey(env?.EXA_API_KEY));
+  const twelvedata = Boolean(trimKey(env?.TWELVEDATA_API_KEY));
   const missing: string[] = [];
   if (!tavily) missing.push('TAVILY_API_KEY');
   if (!firecrawl) missing.push('FIRECRAWL_API_KEY');
+  if (!exa) missing.push('EXA_API_KEY');
+  if (!twelvedata) missing.push('TWELVEDATA_API_KEY');
   return {
-    ready: tavily || firecrawl,
-    providers: { tavily, firecrawl },
+    ready: tavily || firecrawl || exa,
+    providers: { tavily, firecrawl, exa, twelvedata },
     missing,
-    endpoints: { tavily: TAVILY_BASE, firecrawl: FIRECRAWL_BASE },
+    endpoints: { tavily: TAVILY_BASE, firecrawl: FIRECRAWL_BASE, exa: EXA_BASE, twelvedata: TWELVEDATA_BASE },
   };
 }
 
@@ -470,6 +478,57 @@ export async function firecrawlScrape(
 }
 
 // --------------------------------------------------------------------------- combined research
+// --------------------------------------------------------------------------- Exa
+export async function exaSearch(
+  env: WebIntelEnv,
+  query: string,
+  opts: WebSearchOptions = {},
+): Promise<WebSearchHit[]> {
+  const key = trimKey(env?.EXA_API_KEY);
+  if (!key) throw new Error('EXA_API_KEY is not set');
+  const q = query.trim();
+  if (!q) throw new Error('query is required');
+  const limit = clamp(opts.limit ?? 8, 1, 20);
+  const cacheKey = `exa:search:${limit}:${q}`;
+  const cached = cacheGet<WebSearchHit[]>(cacheKey);
+  if (cached) return cached;
+
+  const r = await fetch(`${EXA_BASE}/search`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key },
+    body: JSON.stringify({
+      query: q,
+      numResults: limit,
+      contents: { highlights: { numSentences: 2 } },
+    }),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
+  });
+  if (!r.ok) {
+    const detail = await r.text().catch(() => '');
+    throw new Error(`Exa search HTTP ${r.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 160)}` : ''}`);
+  }
+  const j = (await r.json()) as {
+    results?: Array<{ title?: string; url?: string; publishedDate?: string; text?: string; highlights?: string[]; score?: number }>;
+  };
+  const hits: WebSearchHit[] = [];
+  for (const item of j.results || []) {
+    const url = safeHttpUrl(item.url);
+    if (!url) continue;
+    const snippet = (item.highlights && item.highlights.length ? item.highlights.join(' ') : item.text || '').trim();
+    hits.push({
+      title: cleanText(item.title, 240) || domainOf(url),
+      url,
+      domain: domainOf(url),
+      snippet: cleanText(snippet, 600),
+      provider: 'exa',
+      publishedAt: normalizeDate(item.publishedDate),
+      score: typeof item.score === 'number' && Number.isFinite(item.score) ? item.score : undefined,
+    });
+  }
+  cacheSet(cacheKey, hits, 10 * 60_000);
+  return hits;
+}
+
 export async function researchSearch(
   env: WebIntelEnv,
   query: string,
@@ -480,17 +539,20 @@ export async function researchSearch(
   const limit = clamp(opts.limit ?? 8, 1, 20);
   const tavilyKey = trimKey(env?.TAVILY_API_KEY);
   const firecrawlKey = trimKey(env?.FIRECRAWL_API_KEY);
+  const exaKey = trimKey(env?.EXA_API_KEY);
 
-  const [tavily, firecrawl] = await Promise.allSettled([
+  const [tavily, firecrawl, exa] = await Promise.allSettled([
     tavilyKey ? tavilySearch(env, q, { ...opts, limit }) : Promise.reject(new Error('TAVILY_API_KEY is not set')),
     firecrawlKey
       ? firecrawlSearch(env, q, { ...opts, limit })
       : Promise.reject(new Error('FIRECRAWL_API_KEY is not set')),
+    exaKey ? exaSearch(env, q, { ...opts, limit }) : Promise.reject(new Error('EXA_API_KEY is not set')),
   ]);
 
   const providers: WebSearchResult['providers'] = {
     tavily: { configured: Boolean(tavilyKey), ok: false, count: 0 },
     firecrawl: { configured: Boolean(firecrawlKey), ok: false, count: 0 },
+    exa: { configured: Boolean(exaKey), ok: false, count: 0 },
   };
   const results: WebSearchHit[] = [];
   const seen = new Set<string>();
@@ -516,6 +578,13 @@ export async function researchSearch(
     add(firecrawl.value);
   } else {
     providers.firecrawl.error = errorMessage(firecrawl.reason);
+  }
+  if (exa.status === 'fulfilled') {
+    providers.exa.ok = true;
+    providers.exa.count = exa.value.length;
+    add(exa.value);
+  } else {
+    providers.exa.error = errorMessage(exa.reason);
   }
 
   const max = Math.min(40, limit * 2);
@@ -605,9 +674,11 @@ export function extractFigureCandidates(markdown: string, max = 25): FigureCandi
     .replace(/[ \t]+/g, ' ');
   if (!text) return [];
   const patterns: Array<{ re: RegExp; unit: string }> = [
-    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:CNY|RMB|yuan|Yuan)\s*(?:\/|per)\s*(?:t|tonne|ton|mt)\b/gi, unit: 'CNY/t' },
-    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:USD|US\$|\$)\s*(?:\/|per)\s*(?:t|tonne|ton|mt|dmt)\b/gi, unit: 'USD/t' },
-    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:CNY|RMB|yuan|Yuan)\s*(?:\/|per)\s*kWh\b/gi, unit: 'CNY/kWh' },
+    { re: /(?:CNY|RMB|yuan|Yuan|元)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:\/|per)\s*(?:metric\s*)?(?:t|tonne|ton|mt)\b/gi, unit: 'CNY/t' },
+    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:CNY|RMB|yuan|Yuan|元)\s*(?:\/|per)\s*(?:metric\s*)?(?:t|tonne|ton|mt)\b/gi, unit: 'CNY/t' },
+    { re: /(?:USD|US\$|\$)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:\/|per)\s*(?:metric\s*)?(?:t|tonne|ton|mt|dmt)\b/gi, unit: 'USD/t' },
+    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:USD|US\$|\$)\s*(?:\/|per)\s*(?:metric\s*)?(?:t|tonne|ton|mt|dmt)\b/gi, unit: 'USD/t' },
+    { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:CNY|RMB|yuan|Yuan|元)\s*(?:\/|per)\s*kWh\b/gi, unit: 'CNY/kWh' },
     { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:kt|thousand tonnes|thousand tons|thousand metric tons)\b/gi, unit: 'kt' },
     { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:Mt|million tonnes|million tons|million metric tons)\b/gi, unit: 'Mt' },
     { re: /([0-9][0-9,]*(?:\.[0-9]+)?)\s*lots\b/gi, unit: 'lots' },
@@ -628,6 +699,35 @@ export function extractFigureCandidates(markdown: string, max = 25): FigureCandi
       if (out.length >= max) return out;
     }
   }
+  // Fallback for pages where the unit is stated in a header (e.g. "单位：元/吨") rather than
+  // next to every number: collect plausible table-cell values near that header only.
+  if (out.length === 0) {
+    const unitRe = /元\s*\/\s*吨|yuan\s*\/\s*(?:metric\s*)?ton|CNY\s*\/\s*t|RMB\s*\/\s*t/i;
+    const matches = [...text.matchAll(new RegExp(unitRe.source, 'gi'))];
+    for (const um of matches) {
+      const unit = /USD|\$/i.test(um[0]) ? 'USD/t' : 'CNY/t';
+      const startIdx = Math.max(0, (um.index || 0) - 120);
+      const endIdx = Math.min(text.length, (um.index || 0) + 600);
+      const windowText = text.slice(startIdx, endIdx);
+      const cellRe = /\|\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*\|/g;
+      let cm: RegExpExecArray | null;
+      while ((cm = cellRe.exec(windowText)) !== null) {
+        const value = Number(cm[1].replace(/,/g, ''));
+        const min = unit === 'USD/t' ? 100 : 1000;
+        const maxv = unit === 'USD/t' ? 5000 : 40000;
+        if (!Number.isFinite(value) || value < min || value > maxv) continue;
+        if (value >= 1900 && value <= 2100) continue; // avoid years
+        const key = `${unit}:${value}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const s = Math.max(0, cm.index - 60);
+        const e = Math.min(windowText.length, cm.index + cm[0].length + 60);
+        out.push({ value, unit, context: cleanText(windowText.slice(s, e), 220) });
+        if (out.length >= 8) break;
+      }
+      if (out.length >= 10) break;
+    }
+  }
   return out;
 }
 
@@ -644,6 +744,7 @@ export async function researchInstrument(
   const providers: WebSearchResult['providers'] = {
     tavily: { configured: Boolean(trimKey(env?.TAVILY_API_KEY)), ok: false, count: 0 },
     firecrawl: { configured: Boolean(trimKey(env?.FIRECRAWL_API_KEY)), ok: false, count: 0 },
+    exa: { configured: Boolean(trimKey(env?.EXA_API_KEY)), ok: false, count: 0 },
   };
 
   for (const query of queries) {
@@ -651,10 +752,13 @@ export async function researchInstrument(
       const s = await researchSearch(env, query, { limit, topic: opts.topic });
       providers.tavily.ok = providers.tavily.ok || s.providers.tavily.ok;
       providers.firecrawl.ok = providers.firecrawl.ok || s.providers.firecrawl.ok;
+      providers.exa.ok = providers.exa.ok || s.providers.exa.ok;
       providers.tavily.count += s.providers.tavily.count;
       providers.firecrawl.count += s.providers.firecrawl.count;
+      providers.exa.count += s.providers.exa.count;
       if (s.providers.tavily.error) providers.tavily.error = s.providers.tavily.error;
       if (s.providers.firecrawl.error) providers.firecrawl.error = s.providers.firecrawl.error;
+      if (s.providers.exa.error) providers.exa.error = s.providers.exa.error;
       for (const hit of s.results) {
         const k = normalizeUrl(hit.url);
         if (!k || seen.has(k)) continue;
