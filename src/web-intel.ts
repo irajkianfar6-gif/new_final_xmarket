@@ -700,32 +700,38 @@ export function extractFigureCandidates(markdown: string, max = 25): FigureCandi
     }
   }
   // Fallback for pages where the unit is stated in a header (e.g. "单位：元/吨") rather than
-  // next to every number: collect plausible table-cell values near that header only.
+  // next to every number: collect plausible table-cell values, filtering per table row so that
+  // product codes and volumes are dropped while real prices are kept.
   if (out.length === 0) {
-    const unitRe = /元\s*\/\s*吨|yuan\s*\/\s*(?:metric\s*)?ton|CNY\s*\/\s*t|RMB\s*\/\s*t/i;
-    const matches = [...text.matchAll(new RegExp(unitRe.source, 'gi'))];
-    for (const um of matches) {
-      const unit = /USD|\$/i.test(um[0]) ? 'USD/t' : 'CNY/t';
-      const startIdx = Math.max(0, (um.index || 0) - 120);
-      const endIdx = Math.min(text.length, (um.index || 0) + 600);
-      const windowText = text.slice(startIdx, endIdx);
-      const cellRe = /\|\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*\|/g;
-      let cm: RegExpExecArray | null;
-      while ((cm = cellRe.exec(windowText)) !== null) {
-        const value = Number(cm[1].replace(/,/g, ''));
-        const min = unit === 'USD/t' ? 100 : 1000;
-        const maxv = unit === 'USD/t' ? 5000 : 40000;
-        if (!Number.isFinite(value) || value < min || value > maxv) continue;
-        if (value >= 1900 && value <= 2100) continue; // avoid years
-        const key = `${unit}:${value}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const s = Math.max(0, cm.index - 60);
-        const e = Math.min(windowText.length, cm.index + cm[0].length + 60);
-        out.push({ value, unit, context: cleanText(windowText.slice(s, e), 220) });
-        if (out.length >= 8) break;
+    const unitMatch = text.match(/元\s*\/\s*吨|yuan\s*\/\s*(?:metric\s*)?ton|CNY\s*\/\s*t|RMB\s*\/\s*t/i);
+    if (unitMatch) {
+      const unit = /USD|\$/i.test(unitMatch[0]) ? 'USD/t' : 'CNY/t';
+      const min = unit === 'USD/t' ? 100 : 1000;
+      const maxv = unit === 'USD/t' ? 5000 : 40000;
+      const lines = text.split(/\n+/);
+      for (const line of lines) {
+        if (!line.includes('|')) continue;
+        const cellRe = /\|\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*\|/g;
+        const cells: number[] = [];
+        let cm: RegExpExecArray | null;
+        while ((cm = cellRe.exec(line)) !== null) {
+          const value = Number(cm[1].replace(/,/g, ''));
+          if (!Number.isFinite(value) || value < min || value > maxv) continue;
+          if (value >= 1900 && value <= 2100) continue; // avoid years
+          cells.push(value);
+        }
+        if (cells.length === 0) continue;
+        const hasHigh = cells.some((v) => v >= 10000);
+        const chosen = hasHigh ? cells.filter((v) => v >= 10000) : cells;
+        for (const value of chosen) {
+          const key = `${unit}:${value}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push({ value, unit, context: cleanText(line, 220) });
+          if (out.length >= 12) break;
+        }
+        if (out.length >= 12) break;
       }
-      if (out.length >= 10) break;
     }
   }
   return out;
