@@ -107,6 +107,9 @@ interface Env {
   ALX_NAVASAN_KEY?: string;
   ALX_FREEAI_KEY?: string;
   ALX_FREEAI_BASE_URL?: string;
+  ALX_CROWLLM_KEY?: string;
+  ALX_CROWLLM_BASE_URL?: string;
+  ALX_CROWLLM_MODEL?: string;
   ALX_NOVITA_KEY?: string;
   ALX_NOVITA_BASE_URL?: string;
   EMIX_API_KEY?: string;
