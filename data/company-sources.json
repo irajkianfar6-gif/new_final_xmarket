@@ -1,0 +1,466 @@
+{
+  "generatedAt": "2026-12-29T07:27:05.803Z",
+  "method": "Firecrawl/Tavily scrape + numeric candidate extraction with source URLs and status.",
+  "companies": [
+    {
+      "id": "chalco_chinalco",
+      "name": "Chalco (Chinalco)",
+      "nameFa": "چالکو",
+      "product": "قیمت روزانهٔ تأییدشده",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "china_hongqiao_weiqiao",
+      "name": "China Hongqiao / Weiqiao",
+      "nameFa": "چاینا هونگ‌چیائو / وی‌چیائو",
+      "product": "قیمت روزانهٔ تأییدشده",
+      "sources": [
+        "https://market.cnal.com/hongqiao/"
+      ]
+    },
+    {
+      "id": "jiangxi_baotai",
+      "name": "Jiangxi Baotai",
+      "nameFa": "جیانگشی بائوتای (江西保太有色金属集团)",
+      "product": "قیمت روزانهٔ تأییدشده",
+      "sources": [
+        "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html"
+      ]
+    },
+    {
+      "id": "shandong_xinfa",
+      "name": "Shandong Xinfa",
+      "nameFa": "شاندونگ شین‌فا",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.xinfagroup.com.cn/"
+      ]
+    },
+    {
+      "id": "east_hope_sanmenxia",
+      "name": "East Hope (Sanmenxia)",
+      "nameFa": "ایست هوپ (سانمن‌شیا)",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://dzxs.easthope.cn/product?cateid=20"
+      ]
+    },
+    {
+      "id": "nanshan",
+      "name": "Nanshan",
+      "nameFa": "نانشان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.nanshan.com.cn/"
+      ]
+    },
+    {
+      "id": "hangzhou_jinjiang",
+      "name": "Hangzhou Jinjiang",
+      "nameFa": "هانگژو جین‌جیانگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://www.jinjiang-group.com/"
+      ]
+    },
+    {
+      "id": "guangxi_huasheng",
+      "name": "Guangxi Huasheng",
+      "nameFa": "گوانگشی هوآشنگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "wanji_xiangjiang",
+      "name": "Wanji Xiangjiang",
+      "nameFa": "وانجی شیانگ‌جیانگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://wanjigroup.com/home-prod-cid-42.html"
+      ]
+    },
+    {
+      "id": "henan_wanji_aluminium",
+      "name": "Henan Wanji Aluminium",
+      "nameFa": "هنان وان‌جی آلومینیوم",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "yidian_group_shanxian_hengkang",
+      "name": "Yidian Group — Shanxian Hengkang",
+      "nameFa": "ای‌دیان — شان‌شیان هِن‌کانگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "yidian_group_henan_yugang_longquan",
+      "name": "Yidian Group — Henan Yugang Longquan",
+      "nameFa": "ای‌دیان — هنان یوگانگ لونگ‌چوان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "yidian_group_luoyang_yugang_longquan",
+      "name": "Yidian Group — Luoyang Yugang Longquan",
+      "nameFa": "ای‌دیان — لوئویانگ یوگانگ لونگ‌چوان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "huanghe_xinye",
+      "name": "Huanghe Xinye",
+      "nameFa": "هوانگ‌هه شین‌یه",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "xinjiang_jiarun",
+      "name": "Xinjiang Jiarun",
+      "nameFa": "شین‌جیانگ جیارون",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "shaanxi_nonferrous_yulin_new_materials",
+      "name": "Shaanxi Nonferrous Yulin New Materials",
+      "nameFa": "شاآنشی غیرآهنی یولین نیو متریالز",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "qinghai_baihe_aluminium",
+      "name": "Qinghai Baihe Aluminium",
+      "nameFa": "چینگ‌های بای‌هه آلومینیوم",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://al.100ppi.com/price/"
+      ]
+    },
+    {
+      "id": "state_power_investment_spic",
+      "name": "State Power Investment (SPIC)",
+      "nameFa": "سرمایه‌گذاری برق دولتی (SPIC)",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://ldgs.spic.com.cn/"
+      ]
+    },
+    {
+      "id": "qiya_group",
+      "name": "Qiya Group",
+      "nameFa": "چی‌یا گروپ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://www.qylyjt.cn/"
+      ]
+    },
+    {
+      "id": "joinworld_xinjiang_zhonghe",
+      "name": "Joinworld (Xinjiang Zhonghe)",
+      "nameFa": "شین‌جیانگ ژونگ‌هه",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.joinworld.com/prduct_list.html"
+      ]
+    },
+    {
+      "id": "geely_baikuang",
+      "name": "Geely Baikuang",
+      "nameFa": "گیلی بای‌کوآنگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.jlbkjt.com/"
+      ]
+    },
+    {
+      "id": "dongxing_aluminium",
+      "name": "Dongxing Aluminium",
+      "nameFa": "دونگ‌شینگ آلومینیوم",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.jiugang.com/"
+      ]
+    },
+    {
+      "id": "qingtongxia_aluminium",
+      "name": "Qingtongxia Aluminium",
+      "nameFa": "چینگ‌تونگ‌شیا آلومینیوم",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://ldgs.spic.com.cn/"
+      ]
+    },
+    {
+      "id": "jiaozuo_wanfang",
+      "name": "Jiaozuo Wanfang",
+      "nameFa": "جیائوژو وان‌فانگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.jzwfal.com/products_list/2.html"
+      ]
+    },
+    {
+      "id": "guizhou_guanglv",
+      "name": "Guizhou Guanglv",
+      "nameFa": "گوئیژو گوانگ‌لو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "http://www.gzga.com.cn/cn/industrial/class/380.html"
+      ]
+    },
+    {
+      "id": "henan_zhongfu",
+      "name": "Henan Zhongfu",
+      "nameFa": "هنان ژونگ‌فو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.zfsy.com.cn/"
+      ]
+    },
+    {
+      "id": "chalco_chongqing",
+      "name": "Chalco Chongqing",
+      "nameFa": "چالکو چونگ‌چینگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_guizhou_huajin",
+      "name": "Chalco Guizhou Huajin",
+      "nameFa": "چالکو گوئیژو هوآجین",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_guangxi_pingguo",
+      "name": "Chalco Guangxi Pingguo",
+      "nameFa": "چالکو گوانگشی پینگ‌گو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_shandong",
+      "name": "Chalco Shandong",
+      "nameFa": "چالکو شاندونگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_shanxi_new_material",
+      "name": "Chalco Shanxi New Material",
+      "nameFa": "چالکو شانشی نیو متریال",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_shanxi_huaxing",
+      "name": "Chalco Shanxi Huaxing",
+      "nameFa": "چالکو شانشی هوآشینگ",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_xinghua_technology",
+      "name": "Chalco Xinghua Technology",
+      "nameFa": "چالکو شینگ‌هوا تکنولوژی",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_zhengzhou",
+      "name": "Chalco Zhengzhou",
+      "nameFa": "چالکو ژنگژو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_zhongzhou",
+      "name": "Chalco Zhongzhou",
+      "nameFa": "چالکو ژونگژو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "chalco_zunyi",
+      "name": "Chalco Zunyi",
+      "nameFa": "چالکو زونیی",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "guixi_huayin",
+      "name": "Guixi Huayin",
+      "nameFa": "گویی‌شی هوآیین",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "jiaokou",
+      "name": "Jiaokou",
+      "nameFa": "جیائوکو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "kaiman",
+      "name": "Kaiman",
+      "nameFa": "کایمان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "lubei",
+      "name": "Lubei",
+      "nameFa": "لوبی",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "luneng_jinbei",
+      "name": "Luneng Jinbei",
+      "nameFa": "لوننگ جین‌بی",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "nanchuan",
+      "name": "Nanchuan",
+      "nameFa": "نانچوان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "pingdingshan",
+      "name": "Pingdingshan",
+      "nameFa": "پینگ‌دینگ‌شان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "shanxi_tongde",
+      "name": "Shanxi Tongde",
+      "nameFa": "شانشی تونگ‌ده",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "wusheng_pinglu",
+      "name": "Wusheng (Pinglu)",
+      "nameFa": "ووشنگ (پینگ‌لو)",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "yangquan",
+      "name": "Yangquan",
+      "nameFa": "یانگ‌چوان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "yimei",
+      "name": "Yimei",
+      "nameFa": "یی‌می",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "yunnan",
+      "name": "Yunnan",
+      "nameFa": "یون‌نان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "zhongmei",
+      "name": "Zhongmei",
+      "nameFa": "ژونگ‌می",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "dingtai_tuoyuan",
+      "name": "Dingtai Tuoyuan",
+      "nameFa": "دینگ‌تای توئویوان",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    },
+    {
+      "id": "zhengzhou_institute",
+      "name": "Zhengzhou Institute",
+      "nameFa": "مؤسسه ژنگژو",
+      "product": "قیمت روزانهٔ شرکت (کاندید)",
+      "sources": [
+        "https://www.chalco.com/cpyfw/cpbj/"
+      ]
+    }
+  ],
+  "customCompanies": []
+}

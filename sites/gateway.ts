@@ -1,3 +1,4 @@
+import { parseHTML } from 'linkedom';
 import { pullLondon, pullShanghai } from '../src/exchanges.ts';
 import { ANALYSIS_HISTORY_DAYS } from '../src/analysis/data-access.ts';
 // On-demand data layer for the deployed terminal.
@@ -44,7 +45,7 @@ interface SourceState {
 
 // Cloudflare Workers allow a limited number of outbound subrequests per invocation,
 // so multi-symbol sources rotate a small batch per refresh instead of pulling everything.
-const YAHOO_BATCH = 6;
+const YAHOO_BATCH = 8;
 const RSS_BATCH = 2;
 
 export interface SourceStatus {
@@ -469,6 +470,149 @@ async function pullBdi(): Promise<void> {
   mark('cnbc', 'ok', `BDI ${last} · ${ts}`, 1);
 }
 
+// --------------------------------------------------------------------------- China spot indices (AluSeek + Worthwill, keyless)
+// AluSeek publishes the SMM China alumina index (SMM_AO) and Shanghai A00 aluminium (SMM_AL)
+// in CNY/t with the daily change. Worthwill publishes the last two weeks of SMM A00 daily
+// history, used to backfill the 7-day change and trend for SMM_AL.
+function trCells(tr: { querySelectorAll: (sel: string) => ArrayLike<{ textContent?: string | null }> }): string[] {
+  return Array.from(tr.querySelectorAll('td')).map((td) => String(td.textContent || '').replace(/\s+/g, ' ').trim());
+}
+
+const HTML_UA = {
+  'User-Agent': UA['User-Agent'],
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
+
+async function pullChinaSpot(): Promise<void> {
+  const hub = getHub();
+  const r = await fetch('https://www.aluseek.com/prices', { headers: HTML_UA, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`aluseek HTTP ${r.status}`);
+  const { document } = parseHTML(await r.text());
+  const num = (v: string): number => {
+    const m = String(v).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : NaN;
+  };
+  const map: Record<string, string> = { 'Shanghai A00 Aluminium': 'SMM_AL', Alumina: 'SMM_AO' };
+  let n = 0;
+  let smmAo: number | null = null;
+  for (const tr of Array.from(document.querySelectorAll('tr'))) {
+    const cells = trCells(tr);
+    if (cells.length < 6) continue;
+    const id = map[cells[0]];
+    if (!id) continue;
+    const avg = num(cells[2]);
+    const chg = num(cells[3]);
+    const date = cells[5];
+    if (!Number.isFinite(avg) || avg <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const prev = Number.isFinite(chg) ? Number((avg - chg).toFixed(3)) : undefined;
+    const res = await hub.publish({
+      id,
+      v: avg,
+      ts: date,
+      cad: 'd',
+      src: 'ALUSEEK',
+      prev,
+      note: `AluSeek China spot · ${cells[0]} · change ${cells[3]}`,
+    });
+    if (res.ok) {
+      n += 1;
+      if (id === 'SMM_AO') smmAo = avg;
+    }
+  }
+  if (n === 0) throw new Error('no SMM rows parsed from aluseek');
+
+  // Backfill SMM_AL daily history (CNY/mt) from Worthwill; this also gives 7-day changes.
+  let histNote = 'worthwill: skipped';
+  try {
+    const wr = await fetch('https://www.worthwillaluminium.com/aluminum-price/smm/', {
+      headers: HTML_UA,
+      signal: AbortSignal.timeout(20000),
+    });
+    if (wr.ok) {
+      const wdoc = parseHTML(await wr.text()).document;
+      const pts: Array<[string, number]> = [];
+      for (const tr of Array.from(wdoc.querySelectorAll('tr'))) {
+        const cells = trCells(tr);
+        if (cells.length < 5) continue;
+        const d = cells[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+        const raw = cells[4].replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+        const avg = raw ? Number(raw[0]) : NaN;
+        if (Number.isFinite(avg) && avg > 0) pts.push([d, avg]);
+      }
+      if (pts.length > 0) {
+        pts.sort((a, b) => a[0].localeCompare(b[0]));
+        await hub.publishHistory('SMM_AL', 'WORTHWILL', pts);
+        histNote = `worthwill: ${pts.length} days`;
+      } else {
+        histNote = 'worthwill: no rows parsed';
+      }
+    } else {
+      histNote = `worthwill HTTP ${wr.status}`;
+    }
+  } catch (e) {
+    histNote = `worthwill error: ${e instanceof Error ? e.message : String(e)}`;
+  }
+
+  // Backfill SMM_AO daily history from the official SMM public page. SMM adds a random offset to
+  // the levels on each response, so only its day-over-day moves are used: the series is built
+  // backwards from the live AluSeek SMM index quote, which keeps the displayed value and the
+  // changes consistent.
+  let smmNote = 'smm: skipped';
+  try {
+    const sr = await fetch('https://hq.smm.cn/h5/SMM-alumina-price', {
+      headers: HTML_UA,
+      signal: AbortSignal.timeout(20000),
+    });
+    if (sr.ok) {
+      const html = await sr.text();
+      const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+      if (m) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const j: any = JSON.parse(m[1]);
+        const pd: Array<{ renew_date?: string; average?: number }> =
+          j?.props?.pageProps?.datas?.ALOP58?.data?.[0]?.data?.[0]?.price_detail || [];
+        const raw: Array<[string, number]> = [];
+        for (const p of pd) {
+          const d = String(p.renew_date || '').slice(0, 10);
+          const v = Number(p.average);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(v) && v > 0) raw.push([d, v]);
+        }
+        if (raw.length >= 2 && smmAo !== null) {
+          raw.sort((a, b) => a[0].localeCompare(b[0]));
+          let sane = true;
+          for (let i = 1; i < raw.length; i++) {
+            if (Math.abs(raw[i][1] - raw[i - 1][1]) / smmAo > 0.05) sane = false;
+          }
+          if (sane) {
+            const pts: Array<[string, number]> = [];
+            let cur = smmAo;
+            for (let i = raw.length - 1; i >= 0; i--) {
+              if (i < raw.length - 1) cur -= raw[i + 1][1] - raw[i][1];
+              pts.push([raw[i][0], Number(cur.toFixed(2))]);
+            }
+            pts.reverse();
+            await hub.publishHistory('SMM_AO', 'SMM', pts);
+            smmNote = `smm: ${raw.length} days`;
+          } else {
+            smmNote = 'smm: daily move out of range';
+          }
+        } else {
+          smmNote = 'smm: no rows parsed';
+        }
+      } else {
+        smmNote = 'smm: no data block';
+      }
+    } else {
+      smmNote = `smm HTTP ${sr.status}`;
+    }
+  } catch (e) {
+    smmNote = `smm error: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  mark('china_spot', 'ok', `${n} SMM indices from AluSeek · ${histNote} · ${smmNote}`, n);
+}
+
 // --------------------------------------------------------------------------- TGJU Iranian FX (IRR_FREE / IRR_CEX)
 const TGJU_MAP: Record<string, string> = { price_dollar_rl: 'IRR_FREE', ice_transfer_usd_sell: 'IRR_CEX' };
 const TGJU_SCALE = 0.1;
@@ -575,6 +719,8 @@ async function pullWebIntel(): Promise<void> {
   const env = {
     TAVILY_API_KEY: process.env.TAVILY_API_KEY,
     FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY,
+    EXA_API_KEY: process.env.EXA_API_KEY,
+    TWELVEDATA_API_KEY: process.env.TWELVEDATA_API_KEY,
   };
   const status = webIntelStatus(env);
   if (!status.ready) {
@@ -591,7 +737,7 @@ async function pullWebIntel(): Promise<void> {
     .map((r) => ({
       title: r.title,
       url: r.url,
-      src: `${r.provider === 'tavily' ? 'Tavily' : 'Firecrawl'} · ${r.domain}`.slice(0, 60),
+      src: `${r.provider === 'tavily' ? 'Tavily' : r.provider === 'exa' ? 'Exa' : 'Firecrawl'} · ${r.domain}`.slice(0, 60),
       ts: r.publishedAt || new Date().toISOString(),
       summary: (r.snippet || r.title).slice(0, 400),
     }));
@@ -599,6 +745,7 @@ async function pullWebIntel(): Promise<void> {
   const okProviders = [
     out.providers.tavily.ok ? 'Tavily' : '',
     out.providers.firecrawl.ok ? 'Firecrawl' : '',
+    out.providers.exa.ok ? 'Exa' : '',
   ].filter(Boolean);
   mark(
     'webintel',
@@ -636,19 +783,20 @@ interface SourceDef {
 // Order matters: on a cold start the budget is spent top-down, so headline metals come first.
 const SOURCES: SourceDef[] = [
   { name: 'westmetall', ttl: 15 * 60_000, pull: pullWestmetall },
-  { name: 'sina_lme', ttl: 60_000, pull: pullSinaLme },
-  { name: 'shfe', ttl: 2 * 60_000, pull: pullShfe },
+  { name: 'sina_lme', ttl: 30_000, pull: pullSinaLme },
+  { name: 'shfe', ttl: 60_000, pull: pullShfe },
   { name: 'ecb', ttl: 30 * 60_000, pull: pullFrankfurter },
-  { name: 'tgju', ttl: 10 * 60_000, pull: pullTgju },
+  { name: 'china_spot', ttl: 20 * 60_000, pull: pullChinaSpot },
   { name: 'treasury', ttl: 30 * 60_000, pull: pullTreasury },
   { name: 'fedrate', ttl: 30 * 60_000, pull: pullFedRate },
-  { name: 'cnbc', ttl: 30 * 60_000, pull: pullBdi },
-  { name: 'yahoo', ttl: 3 * 60_000, pull: pullYahoo },
-  { name: 'rss', ttl: 10 * 60_000, pull: pullRss },
-  { name: 'financialnews', ttl: 10 * 60_000, pull: pullNews },
+  { name: 'cnbc', ttl: 15 * 60_000, pull: pullBdi },
+  { name: 'tgju', ttl: 2 * 60_000, pull: pullTgju },
+  { name: 'yahoo', ttl: 60_000, pull: pullYahoo },
+  { name: 'rss', ttl: 5 * 60_000, pull: pullRss },
+  { name: 'financialnews', ttl: 5 * 60_000, pull: pullNews },
   { name: 'webintel', ttl: 15 * 60_000, pull: pullWebIntel },
-  { name: 'exchangerate', ttl: 10 * 60_000, pull: pullExchangeRate },
-  { name: 'metalcharts', ttl: 6 * 60_000, pull: pullMetalCharts },
+  { name: 'exchangerate', ttl: 5 * 60_000, pull: pullExchangeRate },
+  { name: 'metalcharts', ttl: 2 * 60_000, pull: pullMetalCharts },
 ];
 
 // --------------------------------------------------------------------------- cross-invocation persistence
@@ -674,7 +822,7 @@ interface CacheDoc {
 }
 
 const CACHE_URL = 'https://alx.internal/state-v1';
-const BUDGET = 16;
+const BUDGET = 20;
 
 // Some deployments deny the default Cache API; D1 is the durable store when bound.
 interface D1Stmt {
@@ -698,6 +846,7 @@ const COST: Record<string, number> = {
   fedrate: 1,
   cnbc: 1,
   ecb: 3,
+  china_spot: 3,
   yahoo: YAHOO_BATCH + 1,
   tgju: 4,
   rss: RSS_BATCH + 3,
@@ -873,6 +1022,46 @@ async function hydrateState(doc: CacheDoc): Promise<void> {
   }
 }
 
+// Derived real-time spread: alumina spot (SMM) minus SHFE alumina futures, plus its daily history.
+async function refreshDerived(): Promise<void> {
+  const hub = getHub();
+  const snap = hub.snapshot() as unknown as Record<string, Record<string, Record<string, unknown>>>;
+  const pick = (id: string): number | null => {
+    for (const q of Object.values(snap[id] || {})) {
+      const v = Number(q?.v);
+      if (Number.isFinite(v) && v > 0) return v;
+    }
+    return null;
+  };
+  const spot = pick('SMM_AO');
+  const fut = pick('SHFE_AO');
+  if (spot === null || fut === null) return;
+  try {
+    const v = Number((spot - fut).toFixed(2));
+    await hub.publish({
+      id: 'AO_BASIS',
+      v,
+      ts: utcnow(),
+      cad: 'd',
+      src: 'DERIVED',
+      force: true,
+      note: `محاسبه‌شده: آلومینای SMM (${spot}) منهای فیوچرز SHFE AO (${fut})`,
+    });
+    const ha = hub.store.history('SMM_AO', 90);
+    const hf = hub.store.history('SHFE_AO', 90);
+    const fm = new Map(hf.map((p) => [String(p[0]).slice(0, 10), p[1]]));
+    const pts: Array<[string, number]> = [];
+    for (const p of ha) {
+      const d = String(p[0]).slice(0, 10);
+      const f = fm.get(d);
+      if (f !== undefined && p[1] > 0 && f > 0) pts.push([d, Number((p[1] - f).toFixed(2))]);
+    }
+    if (pts.length > 0) await hub.publishHistory('AO_BASIS', 'DERIVED', pts);
+  } catch {
+    // derived indicator is optional
+  }
+}
+
 export async function refresh(env: unknown, opts: { force?: boolean } = {}): Promise<void> {
   applyEnv(env);
   patchFetchCounter();
@@ -894,9 +1083,10 @@ export async function refresh(env: unknown, opts: { force?: boolean } = {}): Pro
     picked.push(s);
   }
   await Promise.allSettled(picked.map((s) => guarded(s.name, opts.force ? 0 : s.ttl, s.pull)));
+  await refreshDerived();
 
   try {
-    await writeState(env, serializeState());
+    if (picked.length > 0 || !doc) await writeState(env, serializeState());
   } catch {
     // ignore
   }
@@ -915,11 +1105,12 @@ export function statusMap(): Record<string, SourceStatus> {
   const out: Record<string, SourceStatus> = {};
   const describe = (name: string): SourceStatus => {
     const s = sourceState(name);
+    if (!s.last) return { state: 'off', msg: 'هنوز اجرا نشده', count: 0, last: null };
     return {
       state: s.state === 'idle' ? 'ok' : s.state,
       msg: s.msg,
       count: s.count,
-      last: s.last ? new Date(s.last).toISOString() : null,
+      last: new Date(s.last).toISOString(),
     };
   };
   out.bloomberg = {

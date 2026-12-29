@@ -1,5 +1,5 @@
 /* ALX AI Assistant — floating assistant for the Aluminium Terminal.
-   Uses the backend /api/ai/chat route (Jarvis Responses API).
+   Uses the backend /api/ai/chat route (FreeAI / Novita chat completions).
    Adds news translation / analysis buttons and a market analysis shortcut. */
 (function () {
   'use strict';
@@ -70,6 +70,13 @@
     '.alx-ai-trans{margin:6px 0 3px;padding:7px 10px;border-inline-start:3px solid var(--accent,#155f4e);background:var(--panel2,#edf2e7);border-radius:8px;font-size:12px;line-height:1.85;white-space:normal;color:var(--text,#1f3c34)}',
     '.alx-ai-trans b{color:var(--strong,#245b48)}',
     '.alx-ai-trans.err{border-inline-start-color:var(--dn,#c8433a);color:var(--dangertext,#813e30)}',
+    '.alx-ai-article{margin:6px 0 3px;padding:8px 10px;border:1px solid var(--line,#c9d7c9);background:var(--panel2,#edf2e7);border-radius:8px;font-size:12px;line-height:1.85;color:var(--text,#1f3c34)}',
+    '.alx-ai-article.err{border-color:var(--dn,#c8433a);color:var(--dangertext,#813e30)}',
+    '.alx-ai-article .alx-ai-meta{display:block;margin:4px 0 3px;font-size:10.5px;color:var(--muted,#536d61)}',
+    '.alx-ai-article .alx-ai-arttext,.alx-ai-article .alx-ai-arttrans{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}',
+    '.alx-ai-article .alx-ai-arttrans{border-inline-start:3px solid var(--accent,#155f4e);padding-inline-start:8px}',
+    '.alx-ai-article button{margin-top:6px;font-size:10.5px;padding:2px 9px;border-radius:7px;border:1px solid var(--line,#c9d7c9);background:var(--surface,#fffef9);color:var(--text,#1f3c34);cursor:pointer;line-height:1.8}',
+    '.alx-ai-article button.busy{opacity:.55;cursor:wait}',
     '#alxAiFocusBtn{white-space:nowrap}',
     '#alxAiPanel .fu{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 2px;align-self:stretch}',
     '#alxAiPanel .fu button{font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px dashed var(--line,#c9d7c9);background:var(--panel2,#edf2e7);color:var(--text,#1f3c34);cursor:pointer;line-height:1.8;text-align:right}',
@@ -219,8 +226,8 @@
 
   function friendlyError(raw) {
     var s = String(raw || 'خطای نامشخص');
-    if (/ALX_JARVIS_KEY is not set/i.test(s)) {
-      return 'کلید هوش مصنوعی روی سرور فعال نیست. کلید ALX_JARVIS_KEY را در Settings → Project settings → Secrets ذخیره کنید و برنامه را دوباره بارگذاری کنید.';
+    if (/ALX_FREEAI_KEY is not set/i.test(s)) {
+      return 'کلید هوش مصنوعی روی سرور فعال نیست. کلید ALX_FREEAI_KEY یا ALX_NOVITA_KEY را در Settings → Project settings → Secrets ذخیره کنید و برنامه را دوباره بارگذاری کنید.';
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(s)) {
       return 'ارتباط با سرویس هوش مصنوعی برقرار نشد. اتصال شبکه یا سرور را بررسی کنید.';
@@ -1551,6 +1558,8 @@
   // ------------------------------------------------------------------ news enhancements
   var newsRegistry = {};
   var newsObserver = null;
+  var articleCache = {};
+  var translateAllBusy = false;
 
   function findNewsItemByTitle(title) {
     try {
@@ -1572,6 +1581,185 @@
     var tools = item.querySelector(':scope > .alx-ai-tools');
     if (tools && tools.parentNode === item) item.insertBefore(box, tools.nextSibling);
     else item.appendChild(box);
+  }
+
+  function newsUrlOf(item, reg) {
+    if (reg && /^https?:\/\//i.test(String(reg.url || ''))) return String(reg.url);
+    var a = item.querySelector('a[href]');
+    if (a && /^https?:\/\//i.test(a.href)) return a.href;
+    return '';
+  }
+
+  function placeNewsBox(item, box) {
+    var tools = item.querySelector(':scope > .alx-ai-tools');
+    if (tools && tools.parentNode === item) item.insertBefore(box, tools.nextSibling);
+    else item.appendChild(box);
+  }
+
+  function renderArticleBox(item, data) {
+    var old = item.querySelector(':scope > .alx-ai-article');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.className = 'alx-ai-article';
+    var srcLabel = ({ firecrawl: 'Firecrawl', tavily: 'Tavily', direct: 'دریافت مستقیم', none: '—' })[data.source] || '—';
+    var meta = document.createElement('span');
+    meta.className = 'alx-ai-meta';
+    meta.textContent = 'متن کامل خبر · ' + srcLabel + ' · ' + (data.chars || String(data.text || '').length) + ' نویسه' + (data.truncated ? ' · کوتاه‌شده' : '');
+    box.appendChild(meta);
+    var pre = document.createElement('div');
+    pre.className = 'alx-ai-arttext';
+    pre.textContent = String(data.text || '');
+    box.appendChild(pre);
+    if (data.translation) {
+      var tmeta = document.createElement('span');
+      tmeta.className = 'alx-ai-meta';
+      tmeta.textContent = 'ترجمهٔ فارسی متن کامل · ' + String(data.model || 'دستیار هوشمند') + (data.provider ? ' · ' + data.provider : '');
+      box.appendChild(tmeta);
+      var tr = document.createElement('div');
+      tr.className = 'alx-ai-arttrans';
+      tr.textContent = String(data.translation);
+      box.appendChild(tr);
+    } else {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.setAttribute('data-ai-act', 'article-translate');
+      tb.textContent = 'ترجمه متن کامل';
+      box.appendChild(tb);
+    }
+    placeNewsBox(item, box);
+  }
+
+  function showArticleError(item, msg) {
+    var old = item.querySelector(':scope > .alx-ai-article');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.className = 'alx-ai-article err';
+    box.textContent = msg;
+    placeNewsBox(item, box);
+  }
+
+  async function loadArticle(item, translate, btn) {
+    if (!item) return;
+    var title = item.getAttribute('data-ai-title') || '';
+    if (!title) return;
+    var reg = newsRegistry[title] || { title: title, summary: '', src: '', url: '' };
+    var url = newsUrlOf(item, reg);
+    if (!url) {
+      showArticleError(item, 'پیوند این خبر ثبت نشده است؛ متن کامل در دسترس نیست.');
+      return;
+    }
+    var cached = articleCache[url];
+    if (cached && (!translate || cached.translation)) {
+      renderArticleBox(item, cached);
+      return;
+    }
+    if (btn) {
+      if (btn.classList.contains('busy')) return;
+      btn.classList.add('busy');
+      btn.disabled = true;
+    }
+    var oldText = btn ? btn.textContent : '';
+    if (btn) btn.textContent = translate ? 'در حال ترجمه…' : 'در حال دریافت…';
+    try {
+      var response = await fetch('/api/news/article', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url, title: title, translate: !!translate })
+      });
+      var j = null;
+      try { j = await response.json(); } catch (e) { j = null; }
+      if (!j) throw new Error('پاسخ نامعتبر از سرور (HTTP ' + response.status + ')');
+      if (!response.ok) throw new Error(j.error || j.detail || ('HTTP ' + response.status));
+      if (cached) j = Object.assign({}, cached, j);
+      articleCache[url] = j;
+      renderArticleBox(item, j);
+    } catch (e) {
+      showArticleError(item, friendlyError(e.message));
+    } finally {
+      if (btn) {
+        btn.classList.remove('busy');
+        btn.disabled = false;
+        btn.textContent = oldText || (translate ? 'ترجمه متن کامل' : 'متن کامل');
+      }
+    }
+  }
+
+  function ensureTranslateAll() {
+    if (document.getElementById('alxAiTranslateAll')) return;
+    var list = document.getElementById('newsList');
+    if (!list || !list.parentNode) return;
+    var tools = list.parentNode.querySelector('.t-tools');
+    if (!tools) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'alxAiTranslateAll';
+    btn.title = 'ترجمهٔ همهٔ خبرهای استخراج‌شده با هوش مصنوعی';
+    btn.textContent = 'ترجمه همه';
+    btn.addEventListener('click', function () { translateAllNews(btn); });
+    tools.insertBefore(btn, tools.firstChild);
+  }
+
+  async function translateOneNews(item, reg, title) {
+    var cache = loadTransCache();
+    if (cache[title]) {
+      showTrans(item, cache[title], false);
+      return { ok: true, cached: true };
+    }
+    var lastError = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await new Promise(function (r) { setTimeout(r, 900); });
+      try {
+        var j = await api({ task: 'translate', news: [{ title: reg.title, summary: reg.summary || '', src: reg.src || '' }] });
+        var reply = String(j.reply || '').trim();
+        if (!reply) throw new Error('پاسخی دریافت نشد.');
+        cache = loadTransCache();
+        cache[title] = reply;
+        saveTransCache(cache);
+        showTrans(item, reply, false);
+        return { ok: true };
+      } catch (e) {
+        lastError = e;
+        if (/ALX_FREEAI_KEY is not set/.test(String(e.message || ''))) break;
+      }
+    }
+    return { ok: false, error: lastError };
+  }
+
+  async function translateAllNews(btn) {
+    if (translateAllBusy) return;
+    var list = document.getElementById('newsList');
+    if (!list) return;
+    var nodes = list.querySelectorAll('.news-item');
+    var items = [];
+    for (var n = 0; n < nodes.length; n++) {
+      var t = nodes[n].getAttribute('data-ai-title') || '';
+      if (t) items.push({ el: nodes[n], title: t, reg: newsRegistry[t] || { title: t, summary: '', src: '' } });
+    }
+    if (!items.length) return;
+    translateAllBusy = true;
+    btn.disabled = true;
+    var total = items.length, done = 0, ok = 0, failed = 0, lastErr = '', stop = false, cursor = 0;
+    async function worker() {
+      while (!stop && cursor < items.length) {
+        var it = items[cursor++];
+        btn.textContent = 'ترجمه ' + Math.min(done + 1, total) + ' از ' + total + '…';
+        var res = await translateOneNews(it.el, it.reg, it.title);
+        done++;
+        if (res.ok) ok++;
+        else {
+          failed++;
+          lastErr = friendlyError(res.error && res.error.message ? res.error.message : String(res.error));
+          showTrans(it.el, lastErr, true);
+          if (/ALX_FREEAI_KEY is not set|کلید هوش مصنوعی/.test(String(res.error && res.error.message ? res.error.message : ''))) stop = true;
+        }
+        btn.textContent = 'ترجمه ' + Math.min(done, total) + ' از ' + total + '…';
+      }
+    }
+    await Promise.all([worker(), worker()]);
+    btn.textContent = failed ? 'ترجمه همه (' + ok + ' موفق، ' + failed + ' ناموفق)' : 'ترجمه همه';
+    btn.title = failed ? lastErr : 'ترجمهٔ همهٔ خبرهای استخراج‌شده با هوش مصنوعی';
+    btn.disabled = false;
+    translateAllBusy = false;
   }
 
   async function translateNews(btn) {
@@ -1620,6 +1808,7 @@
   function enhanceNews() {
     var list = document.getElementById('newsList');
     if (!list) return;
+    ensureTranslateAll();
     var items = list.querySelectorAll('.news-item');
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
@@ -1639,10 +1828,14 @@
       item.setAttribute('data-ai-title', title);
       var srcEl = item.querySelector('small');
       var regItem = findNewsItemByTitle(title);
+      var linkEl = item.querySelector('a[href]');
+      var regUrl = regItem && /^https?:\/\//i.test(String(regItem.url || '')) ? String(regItem.url) :
+        (linkEl && /^https?:\/\//i.test(linkEl.href) ? linkEl.href : '');
       newsRegistry[title] = {
         title: title,
         summary: regItem ? String(regItem.sum || regItem.summary || '') : '',
-        src: regItem ? String(regItem.src || '') : (srcEl ? (srcEl.firstChild && srcEl.firstChild.textContent || '').trim() : '')
+        src: regItem ? String(regItem.src || '') : (srcEl ? (srcEl.firstChild && srcEl.firstChild.textContent || '').trim() : ''),
+        url: regUrl
       };
       var tools = document.createElement('span');
       tools.className = 'alx-ai-tools';
@@ -1651,18 +1844,25 @@
       tr.setAttribute('data-ai-act', 'translate');
       tr.title = 'ترجمهٔ فارسی و پیامد بازار';
       tr.textContent = 'ترجمه';
+      var ar = document.createElement('button');
+      ar.type = 'button';
+      ar.setAttribute('data-ai-act', 'article');
+      ar.title = 'استخراج و نمایش متن کامل خبر';
+      ar.textContent = 'متن کامل';
       var an = document.createElement('button');
       an.type = 'button';
       an.setAttribute('data-ai-act', 'analyze');
       an.title = 'تحلیل خبر با دستیار هوشمند';
       an.textContent = 'تحلیل';
       tools.appendChild(tr);
+      tools.appendChild(ar);
       tools.appendChild(an);
       var small = item.querySelector('small');
       if (small && small.parentNode === item) small.appendChild(tools);
       else item.appendChild(tools);
       var cache = loadTransCache();
       if (cache[title]) showTrans(item, cache[title], false);
+      if (regUrl && articleCache[regUrl]) renderArticleBox(item, articleCache[regUrl]);
     }
   }
 
@@ -1671,6 +1871,8 @@
     if (!btn) return;
     var act = btn.getAttribute('data-ai-act');
     if (act === 'translate') translateNews(btn);
+    else if (act === 'article') loadArticle(btn.closest('.news-item'), false, btn);
+    else if (act === 'article-translate') loadArticle(btn.closest('.news-item'), true, btn);
     else if (act === 'analyze') analyzeNews(btn);
   });
 

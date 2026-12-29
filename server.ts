@@ -32,8 +32,8 @@ import {
   fallbackMindmap,
   formatMarketRows,
   formatNewsList,
-  jarvisRespond,
-  jarvisRespondStream,
+  aiRespond,
+  aiRespondStream,
   parseChartReply,
   parseMindmapReply,
   suggestFollowups,
@@ -44,14 +44,18 @@ import { attachAnalysis } from './src/analysis/index.ts';
 import { attachSqlite, type Persistence } from './src/storage/sqlite.ts';
 import { focusPayload } from './src/focus.ts';
 import { chinaPricesPayload } from './src/china-prices.ts';
+import { companyPricesPayload } from './src/company-prices.ts';
 import { formatAnalysisContext, formatChinaPricesContext } from './src/ai-context.ts';
+import { buildEvidencePack } from './src/ai-evidence.ts';
 import {
   researchExtract,
   researchInstrument,
   researchSearch,
+  extractFigureCandidates,
   webIntelStatus,
 } from './src/web-intel.ts';
 import { RESEARCH_CATALOG, WEB_NEWS_TOPICS, findResearchCatalog } from './src/research-catalog.ts';
+import { handleNewsArticleRequest } from './src/news-article.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -627,15 +631,12 @@ export function createGatewayServer(cfg: GatewayConfig) {
   });
 
   const aiEnv = () => ({
-    ALX_JARVIS_KEY: process.env.ALX_JARVIS_KEY || cfg.env?.ALX_JARVIS_KEY,
-    ALX_JARVIS_KEY_2: process.env.ALX_JARVIS_KEY_2 || cfg.env?.ALX_JARVIS_KEY_2,
-    ALX_JARVIS_KEY_3: process.env.ALX_JARVIS_KEY_3 || cfg.env?.ALX_JARVIS_KEY_3,
-    ALX_JARVIS_KEY_4: process.env.ALX_JARVIS_KEY_4 || cfg.env?.ALX_JARVIS_KEY_4,
-    ALX_JARVIS_BASE_URL: process.env.ALX_JARVIS_BASE_URL || cfg.env?.ALX_JARVIS_BASE_URL,
     ALX_FREEAI_KEY: process.env.ALX_FREEAI_KEY || cfg.env?.ALX_FREEAI_KEY,
     ALX_FREEAI_BASE_URL: process.env.ALX_FREEAI_BASE_URL || cfg.env?.ALX_FREEAI_BASE_URL,
     ALX_NOVITA_KEY: process.env.ALX_NOVITA_KEY || cfg.env?.ALX_NOVITA_KEY,
     ALX_NOVITA_BASE_URL: process.env.ALX_NOVITA_BASE_URL || cfg.env?.ALX_NOVITA_BASE_URL,
+    EMIX_API_KEY: process.env.EMIX_API_KEY || cfg.env?.EMIX_API_KEY,
+    EMIX_BASE_URL: process.env.EMIX_BASE_URL || cfg.env?.EMIX_BASE_URL,
   });
 
   const agentReport = () => {
@@ -683,6 +684,10 @@ export function createGatewayServer(cfg: GatewayConfig) {
       };
       const c7 = change(t7);
       const c30 = change(t30);
+      const dayPct = pts.length >= 2 && pts[pts.length - 2][1] > 0
+        ? Number((((pts[pts.length - 1][1] - pts[pts.length - 2][1]) / pts[pts.length - 2][1]) * 100).toFixed(2))
+        : null;
+      const dayDelta = pts.length >= 2 ? Number((pts[pts.length - 1][1] - pts[pts.length - 2][1]).toFixed(3)) : null;
       rows.push({
         key: id,
         id,
@@ -691,6 +696,8 @@ export function createGatewayServer(cfg: GatewayConfig) {
         status: 'ok',
         latest: best.v,
         unit: inst.unit || '',
+        change1: dayPct,
+        delta1: dayDelta,
         change7: c7.pct,
         change30: c30.pct,
         delta7: c7.delta,
@@ -713,6 +720,19 @@ export function createGatewayServer(cfg: GatewayConfig) {
     try {
       extra.push(formatChinaPricesContext(chinaPricesPayload()));
     } catch { /* china data optional */ }
+    const rawNews = hub.store.news(40) as unknown as Array<{ title?: string; t?: string | number }>;
+    const validNews = rawNews.filter((x) => String(x?.title || '').trim());
+    let latestNewsMs = -Infinity;
+    for (const x of validNews) {
+      const ms = typeof x.t === 'number' ? x.t : Date.parse(String(x.t || ''));
+      if (Number.isFinite(ms) && ms > latestNewsMs) latestNewsMs = ms;
+    }
+    const evidence = buildEvidencePack(rows, {
+      generatedAt: new Date().toISOString(),
+      newsCount: Math.min(validNews.length, 25),
+      newsLatest: Number.isFinite(latestNewsMs) ? new Date(latestNewsMs).toISOString().slice(0, 16).replace('T', ' ') : undefined,
+    });
+    if (evidence) market += '\n\n' + evidence;
     if (extra.length) market += '\n\n' + extra.join('\n\n');
     const news = formatNewsList(hub.store.news(40) as never, 25);
     return { market, news, rows };
@@ -764,10 +784,16 @@ export function createGatewayServer(cfg: GatewayConfig) {
     res.json(chinaPricesPayload());
   });
 
+  app.get('/api/company-prices', (_req, res) => {
+    res.json(companyPricesPayload());
+  });
+
   // ---- web research (Tavily + Firecrawl) ----
   const webIntelEnv = () => ({
     TAVILY_API_KEY: process.env.TAVILY_API_KEY,
     FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY,
+    EXA_API_KEY: process.env.EXA_API_KEY,
+    TWELVEDATA_API_KEY: process.env.TWELVEDATA_API_KEY,
   });
   const researchUnavailable = (res: import('express').Response): boolean => {
     const providers = webIntelStatus(webIntelEnv());
@@ -859,6 +885,54 @@ export function createGatewayServer(cfg: GatewayConfig) {
     }
   });
 
+  // Operational extraction of price figures from company pages/sources.
+  app.post('/api/research/company-prices', async (req, res) => {
+    if (researchUnavailable(res)) return;
+    const body = (req.body || {}) as {
+      url?: string;
+      urls?: string[];
+      query?: string;
+      limit?: number;
+      maxChars?: number;
+      topic?: 'general' | 'news';
+    };
+    const urls = Array.isArray(body.urls) ? body.urls : body.url ? [body.url] : [];
+    const query = typeof body.query === 'string' ? body.query.trim() : '';
+    if (urls.length === 0 && !query) {
+      res.status(400).json({ ok: false, detail: 'url, urls or query is required' });
+      return;
+    }
+    try {
+      const extracted = await researchExtract(webIntelEnv(), {
+        urls,
+        query: query || undefined,
+        limit: body.limit,
+        maxChars: body.maxChars,
+        topic: body.topic,
+      });
+      const figures = [];
+      for (const doc of extracted.documents) {
+        for (const fig of extractFigureCandidates(doc.markdown)) {
+          figures.push({ ...fig, url: doc.url, title: doc.title });
+        }
+      }
+      res.json({ ok: true, ...extracted, figures });
+    } catch (e) {
+      res.status(502).json({ ok: false, detail: e instanceof Error ? e.message : String(e) });
+    }
+  });
+
+  // Full text of one news link, with optional Persian translation by AI.
+  app.post('/api/news/article', async (req, res) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+    try {
+      const out = await handleNewsArticleRequest(body, { research: webIntelEnv(), ai: aiEnv() });
+      res.status(out.status).json(out.body);
+    } catch (e) {
+      res.status(502).json({ ok: false, detail: e instanceof Error ? e.message : String(e) });
+    }
+  });
+
   app.get('/api/research/instrument', async (req, res) => {
     const id = String(req.query.id || '').trim();
     const def = findResearchCatalog(id);
@@ -894,7 +968,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
 
   app.get('/api/ai/test', async (req, res) => {
     const prompt = String(req.query.prompt || 'Reply with exactly: OK').slice(0, 500);
-    const out = await jarvisRespond(aiEnv(), prompt, 200);
+    const out = await aiRespond(aiEnv(), prompt, 200);
     if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply });
     else res.status(out.status || 502).json({ ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error });
   });
@@ -903,8 +977,16 @@ export function createGatewayServer(cfg: GatewayConfig) {
     const ctx = aiGatewayContext();
     const now = new Date().toISOString();
     const built = task === 'chart' ? buildChartInput(body, ctx.rows, now) : buildMindmapInput(body, ctx.rows, now, ctx.news);
-    const out = await jarvisRespond(aiEnv(), built.input, built.maxTokens);
+    const out = await aiRespond(aiEnv(), built.input, built.maxTokens);
     if (!out.ok) {
+      // Model unavailable or empty reply: still return the deterministic live-data visual.
+      const fb = task === 'chart' ? fallbackChart(ctx.rows) : fallbackMindmap(ctx.rows);
+      if (fb) {
+        return {
+          status: 200,
+          body: { ok: true, model: out.model, provider: out.provider, [task]: fb, fallback: true, fallbackReason: out.error || 'AI request failed' },
+        };
+      }
       return { status: out.status || 502, body: { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error } };
     }
     if (task === 'chart') {
@@ -926,10 +1008,27 @@ export function createGatewayServer(cfg: GatewayConfig) {
     const chartBuilt = buildChartInput(req, ctx.rows, now);
     const mapBuilt = buildMindmapInput(req, ctx.rows, now, ctx.news);
     const [cOut, mOut] = await Promise.all([
-      jarvisRespond(aiEnv(), chartBuilt.input, chartBuilt.maxTokens),
-      jarvisRespond(aiEnv(), mapBuilt.input, mapBuilt.maxTokens),
+      aiRespond(aiEnv(), chartBuilt.input, chartBuilt.maxTokens),
+      aiRespond(aiEnv(), mapBuilt.input, mapBuilt.maxTokens),
     ]);
     if (!cOut.ok && !mOut.ok) {
+      const chartFb = fallbackChart(ctx.rows);
+      if (chartFb) {
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            model: cOut.model || mOut.model || AI_MODEL,
+            provider: cOut.provider || mOut.provider || aiTarget(aiEnv()).base,
+            chart: chartFb,
+            mindmap: fallbackMindmap(ctx.rows),
+            fallback: true,
+            fallbackChart: true,
+            fallbackMindmap: true,
+            fallbackReason: cOut.error || mOut.error || 'AI request failed',
+          },
+        };
+      }
       return {
         status: cOut.status || 502,
         body: { ok: false, model: cOut.model || AI_MODEL, provider: cOut.provider || aiTarget(aiEnv()).base, status: cOut.status, error: cOut.error || 'AI request failed' },
@@ -1015,7 +1114,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
         if (!closed) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
       try {
-        const out = await jarvisRespondStream(aiEnv(), input, maxTokens, (d) => send('delta', { text: d }));
+        const out = await aiRespondStream(aiEnv(), input, maxTokens, (d) => send('delta', { text: d }));
         if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
         else send('error', { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error || 'AI request failed' });
       } catch (e) {
@@ -1030,7 +1129,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
       res.end();
       return;
     }
-    const out = await jarvisRespond(aiEnv(), input, maxTokens);
+    const out = await aiRespond(aiEnv(), input, maxTokens);
     if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
     else res.status(out.status || 502).json({ ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error });
   });

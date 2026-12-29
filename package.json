@@ -8,9 +8,12 @@
     "build": "esbuild src/recharts-entry.tsx --bundle --outfile=public/recharts-metalcharts.js --minify --format=iife --define:process.env.NODE_ENV='\"production\"' && tsc --noEmit",
     "lint": "tsc --noEmit",
     "start": "tsx server.ts",
-    "test": "node --import tsx --test test/analysis/*.test.ts"
+    "test": "node --import tsx --test test/analysis/*.test.ts",
+    "refresh:china": "node scripts/update-china-prices.mjs",
+    "extract:companies": "node --import tsx scripts/extract-company-prices.ts"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "@types/express": "^5.0.6",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.6.11",
@@ -20,6 +23,7 @@
     "cytoscape": "^3.35.0",
     "express": "^5.3.0",
     "js-yaml": "^5.5.0",
+    "linkedom": "^0.18.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",

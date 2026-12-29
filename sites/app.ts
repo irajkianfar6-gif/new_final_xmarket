@@ -23,6 +23,7 @@ import { computeRollingSentiment, scoreHeadlineSentiment } from '../src/utils/se
 import {
   AI_MODEL,
   INSIGHT_TASKS,
+  aiConfigured,
   aiTarget,
   buildAiInput,
   buildChartInput,
@@ -33,27 +34,32 @@ import {
   fallbackMindmap,
   formatMarketRows,
   formatNewsList,
-  jarvisRespond,
-  jarvisRespondStream,
+  aiRespond,
+  aiRespondStream,
   parseChartReply,
   parseMindmapReply,
   suggestFollowups,
   type AiRequest,
 } from '../src/ai.ts';
 import { detectAnomalies } from '../src/insights.ts';
+import { focusPayload as sharedFocusPayload } from '../src/focus.ts';
 import { cfg as gatewayCfg } from './gateway.ts';
 import { requireAnalysisConfig, type AnalysisConfig } from '../src/analysis/config.ts';
 import { InsightEngine, MemoryForecastStore } from '../src/analysis/engine.ts';
 import { handleAnalysis, hubDataSource } from '../src/analysis/http.ts';
-import { chinaPricesPayload, verifiedChinaRow } from '../src/china-prices.ts';
+import { chinaPricesPayload } from '../src/china-prices.ts';
+import { companyPricesPayload } from '../src/company-prices.ts';
 import { formatAnalysisContext, formatChinaPricesContext } from '../src/ai-context.ts';
+import { buildEvidencePack } from '../src/ai-evidence.ts';
 import {
   researchExtract,
   researchInstrument,
   researchSearch,
+  extractFigureCandidates,
   webIntelStatus,
 } from '../src/web-intel.ts';
 import { RESEARCH_CATALOG, WEB_NEWS_TOPICS, findResearchCatalog } from '../src/research-catalog.ts';
+import { handleNewsArticleRequest } from '../src/news-article.ts';
 
 // ---------------------------------------------------------------------------- ALX Insight Engine (stateless Worker variant)
 // Same engine/handler as the Node gateway; forecasts are kept in memory only (no SQLite in the Worker) and the
@@ -99,21 +105,20 @@ interface Env {
   ALX_METALCHARTS_KEY?: string;
   ALX_NEWSAPI_KEY?: string;
   ALX_NAVASAN_KEY?: string;
-  ALX_JARVIS_KEY?: string;
-  ALX_JARVIS_KEY_2?: string;
-  ALX_JARVIS_KEY_3?: string;
-  ALX_JARVIS_KEY_4?: string;
-  ALX_JARVIS_BASE_URL?: string;
   ALX_FREEAI_KEY?: string;
   ALX_FREEAI_BASE_URL?: string;
   ALX_NOVITA_KEY?: string;
   ALX_NOVITA_BASE_URL?: string;
+  EMIX_API_KEY?: string;
+  EMIX_BASE_URL?: string;
   TAVILY_API_KEY?: string;
   FIRECRAWL_API_KEY?: string;
+  EXA_API_KEY?: string;
+  TWELVEDATA_API_KEY?: string;
 }
 
 function researchEnv(env: Env) {
-  return { TAVILY_API_KEY: env.TAVILY_API_KEY, FIRECRAWL_API_KEY: env.FIRECRAWL_API_KEY };
+  return { TAVILY_API_KEY: env.TAVILY_API_KEY, FIRECRAWL_API_KEY: env.FIRECRAWL_API_KEY, EXA_API_KEY: env.EXA_API_KEY, TWELVEDATA_API_KEY: env.TWELVEDATA_API_KEY };
 }
 
 function researchUnavailable(env: Env): Response | null {
@@ -130,11 +135,12 @@ function researchUnavailable(env: Env): Response | null {
   );
 }
 
-// --------------------------------------------------------------------------- AI provider (Jarvis, Responses API, gpt-6-astra)
+// --------------------------------------------------------------------------- AI provider (FreeAI, Novita; OpenAI chat completions)
 const AI_TEST_MODEL = AI_MODEL;
 
 async function aiTest(env: Env, prompt: string) {
-  const out = await jarvisRespond(env, prompt, 200);
+  grantFetchBudget(2);
+  const out = await aiRespond(env, prompt, 200);
   if (!out.ok) {
     return { status: out.status, body: { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error } };
   }
@@ -182,6 +188,9 @@ function instrumentExplainRow(id: string): Record<string, unknown> | null {
   };
   const lastPoint = pts.length > 0 ? pts[pts.length - 1] : null;
   const latest = q?.v ?? (lastPoint ? lastPoint[1] : null);
+  const prevPoint = pts.length > 1 ? pts[pts.length - 2] : null;
+  const dayDelta = lastPoint && prevPoint ? Number((lastPoint[1] - prevPoint[1]).toFixed(3)) : null;
+  const dayPct = prevPoint && prevPoint[1] > 0 ? Number((((lastPoint![1] - prevPoint[1]) / prevPoint[1]) * 100).toFixed(2)) : null;
   const c7 = changeOf(t7);
   const c30 = changeOf(t30);
   return {
@@ -197,6 +206,8 @@ function instrumentExplainRow(id: string): Record<string, unknown> | null {
     asOf: q?.ts ?? (lastPoint ? lastPoint[0] : null),
     bid: q?.bid ?? null,
     ask: q?.ask ?? null,
+    change1: dayPct,
+    delta1: dayDelta,
     change7: c7.pct,
     change30: c30.pct,
     delta7: c7.delta,
@@ -213,7 +224,20 @@ async function aiPrepare(env: Env, body: AiRequest): Promise<AiPrepared> {
   const f = focusPayload() as unknown as { generatedAt?: string; rows?: Array<Record<string, unknown>> };
   const rows = f.rows || [];
   const extraCtx = aiSectionContext();
-  const market = formatMarketRows(rows, f.generatedAt) + (extraCtx ? '\n\n' + extraCtx : '');
+  const rawNews = getHub().store.news(40) as unknown as Array<{ title?: string; t?: string | number }>;
+  const validNews = rawNews.filter((x) => String(x?.title || '').trim());
+  let latestNewsMs = -Infinity;
+  for (const x of validNews) {
+    const ms = typeof x.t === 'number' ? x.t : Date.parse(String(x.t || ''));
+    if (Number.isFinite(ms) && ms > latestNewsMs) latestNewsMs = ms;
+  }
+  const evidence = buildEvidencePack(rows, {
+    generatedAt: f.generatedAt,
+    newsCount: Math.min(validNews.length, 25),
+    newsLatest: Number.isFinite(latestNewsMs) ? new Date(latestNewsMs).toISOString().slice(0, 16).replace('T', ' ') : undefined,
+  });
+  const market =
+    formatMarketRows(rows, f.generatedAt) + (evidence ? '\n\n' + evidence : '') + (extraCtx ? '\n\n' + extraCtx : '');
   const news = aiNewsContext();
   const rawTask = String(body.task || 'chat').toLowerCase();
   if (rawTask === 'explain') {
@@ -244,12 +268,21 @@ function aiErrorBody(env: Env, status: number, error: string) {
 // and falls back to a deterministic live-data visual if the JSON cannot be validated.
 async function aiVizChat(env: Env, body: AiRequest, task: 'chart' | 'mindmap'): Promise<{ status: number; body: unknown }> {
   await refresh(env);
+  grantFetchBudget(2);
   const f = focusPayload() as unknown as { generatedAt?: string; rows?: Array<Record<string, unknown>> };
   const rows = f.rows || [];
   const news = aiNewsContext();
   const built = task === 'chart' ? buildChartInput(body, rows, f.generatedAt) : buildMindmapInput(body, rows, f.generatedAt, news);
-  const out = await jarvisRespond(env, built.input, built.maxTokens);
+  const out = await aiRespond(env, built.input, built.maxTokens);
   if (!out.ok) {
+    // Model unavailable or empty reply: still return the deterministic live-data visual.
+    const fb = task === 'chart' ? fallbackChart(rows) : fallbackMindmap(rows);
+    if (fb) {
+      return {
+        status: 200,
+        body: { ok: true, model: out.model, provider: out.provider, [task]: fb, fallback: true, fallbackReason: out.error || 'AI request failed' },
+      };
+    }
     return { status: out.status, body: { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error } };
   }
   if (task === 'chart') {
@@ -277,6 +310,7 @@ async function aiVizChat(env: Env, body: AiRequest, task: 'chart' | 'mindmap'): 
 // Both model calls run in parallel, and each part is validated or falls back to live data.
 async function aiVizSummary(env: Env, body: AiRequest): Promise<{ status: number; body: unknown }> {
   await refresh(env);
+  grantFetchBudget(3);
   const f = focusPayload() as unknown as { generatedAt?: string; rows?: Array<Record<string, unknown>> };
   const rows = f.rows || [];
   const news = aiNewsContext();
@@ -284,10 +318,27 @@ async function aiVizSummary(env: Env, body: AiRequest): Promise<{ status: number
   const chartBuilt = buildChartInput(req, rows, f.generatedAt);
   const mapBuilt = buildMindmapInput(req, rows, f.generatedAt, news);
   const [cOut, mOut] = await Promise.all([
-    jarvisRespond(env, chartBuilt.input, chartBuilt.maxTokens),
-    jarvisRespond(env, mapBuilt.input, mapBuilt.maxTokens),
+    aiRespond(env, chartBuilt.input, chartBuilt.maxTokens),
+    aiRespond(env, mapBuilt.input, mapBuilt.maxTokens),
   ]);
   if (!cOut.ok && !mOut.ok) {
+    const chartFb = fallbackChart(rows);
+    if (chartFb) {
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          model: cOut.model || mOut.model || AI_MODEL,
+          provider: cOut.provider || mOut.provider || aiTarget(env).base,
+          chart: chartFb,
+          mindmap: fallbackMindmap(rows),
+          fallback: true,
+          fallbackChart: true,
+          fallbackMindmap: true,
+          fallbackReason: cOut.error || mOut.error || 'AI request failed',
+        },
+      };
+    }
     return {
       status: cOut.status || 502,
       body: { ok: false, model: cOut.model || AI_MODEL, provider: cOut.provider || aiTarget(env).base, status: cOut.status, error: cOut.error || 'AI request failed' },
@@ -341,6 +392,7 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
   const input = prep.input;
   const maxTokens = prep.maxTokens || 1000;
   const followups = prep.followups || [];
+  grantFetchBudget(2);
   if (body.stream) {
     const enc = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
@@ -353,7 +405,7 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
           }
         };
         try {
-          const out = await jarvisRespondStream(env, input, maxTokens, (d) => send('delta', { text: d }));
+          const out = await aiRespondStream(env, input, maxTokens, (d) => send('delta', { text: d }));
           if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
           else send('error', { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error || 'AI request failed' });
         } catch (e) {
@@ -386,7 +438,7 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
       }),
     };
   }
-  const out = await jarvisRespond(env, input, maxTokens);
+  const out = await aiRespond(env, input, maxTokens);
   const payload = out.ok
     ? { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups }
     : { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error };
@@ -766,47 +818,14 @@ async function fxCorrelation(query: URLSearchParams) {
 }
 
 // --------------------------------------------------------------------------- market focus (terminal page)
-// Exactly the instruments the user asked to watch on the terminal page, each with its
-// 7-day and 30-day series and the trend change over both windows.
-interface FocusDef {
-  key: string;
-  label: string;
-  sub: string;
-  unit: string;
-  ids: string[];
-  extraIds?: string[];
-  extraLabel?: string;
-  extraUnit?: string;
-  unavailable?: string;
-}
-
-const FOCUS_DEFS: FocusDef[] = [
-  { key: 'us_rate', label: 'نرخ بهرهٔ آمریکا', sub: 'FRED DFF · نرخ مؤثر فدرال رزرو', unit: '%', ids: ['US_FFR'] },
-  { key: 'ust10', label: 'بازده اوراق ۱۰سالهٔ آمریکا', sub: 'US Treasury · 10 Yr', unit: '%', ids: ['UST10'] },
-  { key: 'shfe_ao', label: 'فیوچرز آلومینای شانگهای', sub: 'SHFE AO · Sina', unit: 'CNY/t', ids: ['SHFE_AO'] },
-  {
-    key: 'shfe_ao_offer',
-    label: 'قیمت عرضه و حجم عرضهٔ روز آلومینا (شانگهای)',
-    sub: 'SHFE AO عرضه/تقاضا + وارانت روزانه',
-    unit: 'CNY/t',
-    ids: ['SHFE_AO'],
-    extraIds: ['AO_WARRANT'],
-    extraLabel: 'حجم عرضهٔ روز (وارانت)',
-    extraUnit: 't',
-  },
-  { key: 'lme_3m', label: 'فیوچرز آلومینیوم لندن (۳ماهه)', sub: 'LME 3M · Sina / Westmetall', unit: 'USD/t', ids: ['LME_3M'] },
-  { key: 'lme_cash', label: 'قیمت روز آلومینیوم لندن (نقدی)', sub: 'LME cash · Westmetall', unit: 'USD/t', ids: ['LME_CASH'] },
-  { key: 'lme_stock', label: 'حجم آلومینیوم عرضه‌شدهٔ روز (LME)', sub: 'LME ثبت‌شده در انبار', unit: 't', ids: ['LME_STOCK'] },
-  { key: 'smm_ao', label: 'آلومینا — SMM', sub: 'SMM', unit: 'CNY/t', ids: [], unavailable: 'SMM بدون اشتراک سازمانی و کلید API داده نمی‌دهد' },
-  { key: 'smm_al', label: 'آلومینیوم — SMM', sub: 'SMM', unit: 'CNY/t', ids: [], unavailable: 'SMM بدون اشتراک سازمانی و کلید API داده نمی‌دهد' },
-];
-
+// The payload builder is shared with the Node gateway (src/focus.ts).
 interface FocusQuote {
   v: number;
   src: string;
   ts: string;
   bid?: number;
   ask?: number;
+  prev?: number;
   note?: string;
   delayed?: boolean;
 }
@@ -816,20 +835,22 @@ function bestQuote(snap: Record<string, Record<string, Record<string, unknown>>>
   if (!per) return null;
   let best: (FocusQuote & { t: number }) | null = null;
   for (const [src, q] of Object.entries(per || {})) {
-    const v = Number((q as Record<string, unknown>).v);
+    const rec = q as Record<string, unknown>;
+    const v = Number(rec.v);
     if (!Number.isFinite(v)) continue;
-    const rawTs = String((q as Record<string, unknown>).ts ?? '');
-    const ms = Number((q as Record<string, unknown>).ts_epoch) * 1000 || Date.parse(rawTs) || 0;
+    const rawTs = String(rec.ts ?? '');
+    const ms = Number(rec.ts_epoch) * 1000 || Date.parse(rawTs) || 0;
     if (!best || ms > best.t) {
       best = {
         v,
         src,
         ts: rawTs,
         t: ms,
-        bid: typeof (q as Record<string, unknown>).bid === 'number' ? ((q as Record<string, unknown>).bid as number) : undefined,
-        ask: typeof (q as Record<string, unknown>).ask === 'number' ? ((q as Record<string, unknown>).ask as number) : undefined,
-        note: typeof (q as Record<string, unknown>).note === 'string' ? ((q as Record<string, unknown>).note as string) : undefined,
-        delayed: Boolean((q as Record<string, unknown>).delayed),
+        bid: typeof rec.bid === 'number' ? rec.bid : undefined,
+        ask: typeof rec.ask === 'number' ? rec.ask : undefined,
+        prev: typeof rec.prev === 'number' && Number.isFinite(rec.prev) ? rec.prev : undefined,
+        note: typeof rec.note === 'string' ? rec.note : undefined,
+        delayed: Boolean(rec.delayed),
       };
     }
   }
@@ -837,146 +858,7 @@ function bestQuote(snap: Record<string, Record<string, Record<string, unknown>>>
 }
 
 function focusPayload() {
-  const hub = getHub();
-  const snap = hub.snapshot() as unknown as Record<string, Record<string, Record<string, unknown>>>;
-  const dayAgo = (n: number) => new Date(Date.now() - n * 86400_000).toISOString().slice(0, 10);
-  const t7 = dayAgo(7);
-  const t30 = dayAgo(30);
-
-  const changeOf = (pts: Array<[string, number, string]>, target: string) => {
-    if (pts.length < 2) return { pct: null as number | null, delta: null as number | null };
-    const last = pts[pts.length - 1][1];
-    let base = pts[0][1];
-    for (const p of pts) {
-      if (p[0] <= target) base = p[1];
-    }
-    if (!(base > 0)) return { pct: null, delta: null };
-    return {
-      pct: Number((((last - base) / base) * 100).toFixed(2)),
-      delta: Number((last - base).toFixed(3)),
-    };
-  };
-
-  const seriesOf = (ids: string[]) => {
-    for (const id of ids) {
-      const pts = hub.store.history(id, 40);
-      if (pts.length > 0) return { id, pts };
-    }
-    return { id: ids[0] ?? '', pts: [] as Array<[string, number, string]> };
-  };
-
-  const rows = FOCUS_DEFS.map((def) => {
-    if (def.ids.length === 0) {
-      const verified = verifiedChinaRow(def.key);
-      if (verified && verified.value !== null) {
-        return {
-          key: def.key,
-          label: def.label,
-          sub: def.sub,
-          unit: def.unit,
-          id: def.key,
-          status: 'ok',
-          note: verified.note || 'با حداقل دو منبع معتبر تأیید شده است',
-          latest: verified.value,
-          src: verified.sources.filter((s) => s.agrees).map((s) => s.domain).join(' + '),
-          asOf: verified.date,
-          delayed: false,
-          bid: null,
-          ask: null,
-          series7: [],
-          series30: [],
-          change7: null,
-          change30: null,
-          delta7: null,
-          delta30: null,
-          points: 0,
-          verifiedBy: verified.verifiedBy,
-        };
-      }
-      return {
-        key: def.key,
-        label: def.label,
-        sub: def.sub,
-        unit: def.unit,
-        status: 'off',
-        note: def.unavailable ?? 'منبع متصل نیست',
-        latest: null,
-        src: null,
-        asOf: null,
-        series7: [],
-        series30: [],
-        change7: null,
-        change30: null,
-        delta7: null,
-        delta30: null,
-        points: 0,
-      };
-    }
-    const { id, pts } = seriesOf(def.ids);
-    const q = bestQuote(snap, id);
-    const lastPoint = pts.length > 0 ? pts[pts.length - 1] : null;
-    const latest = q?.v ?? (lastPoint ? lastPoint[1] : null);
-    const asOf = q?.ts ?? (lastPoint ? lastPoint[0] : null);
-    const c7 = changeOf(pts, t7);
-    const c30 = changeOf(pts, t30);
-    let extra = null;
-    if (def.extraIds && def.extraIds.length > 0) {
-      const ex = seriesOf(def.extraIds);
-      const exq = bestQuote(snap, ex.id);
-      const exLast = ex.pts.length > 0 ? ex.pts[ex.pts.length - 1] : null;
-      const e7 = changeOf(ex.pts, t7);
-      const e30 = changeOf(ex.pts, t30);
-      extra = {
-        label: def.extraLabel ?? '',
-        unit: def.extraUnit ?? '',
-        id: ex.id,
-        latest: exq?.v ?? (exLast ? exLast[1] : null),
-        src: exq?.src ?? (exLast ? exLast[2] : null),
-        asOf: exq?.ts ?? (exLast ? exLast[0] : null),
-        change7: e7.pct,
-        change30: e30.pct,
-        delta7: e7.delta,
-        delta30: e30.delta,
-        series30: ex.pts.map((p) => [p[0], p[1]] as [string, number]),
-      };
-    }
-    return {
-      key: def.key,
-      label: def.label,
-      sub: def.sub,
-      unit: def.unit,
-      id,
-      status: latest === null ? 'off' : 'ok',
-      note: latest === null ? 'دادهٔ این منبع در ۳۰ روز گذشته ثبت نشده است' : '',
-      latest,
-      src: q?.src ?? (lastPoint ? lastPoint[2] : null),
-      asOf,
-      delayed: q?.delayed ?? false,
-      bid: q?.bid ?? null,
-      ask: q?.ask ?? null,
-      series7: pts.filter((p) => p[0] >= t7).map((p) => [p[0], p[1]] as [string, number]),
-      series30: pts.map((p) => [p[0], p[1]] as [string, number]),
-      change7: c7.pct,
-      change30: c30.pct,
-      delta7: c7.delta,
-      delta30: c30.delta,
-      points: pts.length,
-      extra,
-    };
-  });
-
-  const ranking = rows
-    .filter((r) => r.status === 'ok' && r.change30 !== null)
-    .sort((a, b) => Math.abs(b.change30 as number) - Math.abs(a.change30 as number))
-    .map((r) => ({ key: r.key, label: r.label, unit: r.unit, change7: r.change7, change30: r.change30 }));
-
-  return {
-    generatedAt: new Date().toISOString(),
-    window: { from: t30, to: dayAgo(0) },
-    rows,
-    ranking,
-    sources: statusMap(),
-  };
+  return sharedFocusPayload(getHub(), statusMap());
 }
 
 // Live anomalies (price jumps, correlation breaks, source divergence/DIV) for the focus rows.
@@ -1092,6 +974,13 @@ export default {
           return json(await newsEvents(url.searchParams));
         }
 
+        if (route === 'news/article' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          grantFetchBudget(30);
+          const out = await handleNewsArticleRequest(body, { research: researchEnv(env), ai: env });
+          return json(out.body, out.status);
+        }
+
         if (route === 'metalcharts/aluminium') {
           await refresh(env);
           const refreshFlag = url.searchParams.get('refresh') === '1' || url.searchParams.get('refresh') === 'true';
@@ -1110,6 +999,10 @@ export default {
 
         if (route === 'china-prices') {
           return json(chinaPricesPayload());
+        }
+
+        if (route === 'company-prices') {
+          return json(companyPricesPayload());
         }
 
         // ---- web research (Tavily + Firecrawl) ----
@@ -1182,6 +1075,37 @@ export default {
           });
         }
 
+        if (route === 'research/company-prices' && request.method === 'POST') {
+          const unavailable = researchUnavailable(env);
+          if (unavailable) return unavailable;
+          const body = (await request.json().catch(() => ({}))) as {
+            url?: string;
+            urls?: string[];
+            query?: string;
+            limit?: number;
+            maxChars?: number;
+            topic?: 'general' | 'news';
+          };
+          const urls = Array.isArray(body.urls) ? body.urls : body.url ? [body.url] : [];
+          const query = typeof body.query === 'string' ? body.query.trim() : '';
+          if (urls.length === 0 && !query) return json({ ok: false, detail: 'url, urls or query is required' }, 400);
+          grantFetchBudget(16);
+          const extracted = await researchExtract(researchEnv(env), {
+            urls,
+            query: query || undefined,
+            limit: body.limit,
+            maxChars: body.maxChars,
+            topic: body.topic,
+          });
+          const figures = [];
+          for (const doc of extracted.documents) {
+            for (const fig of extractFigureCandidates(doc.markdown)) {
+              figures.push({ ...fig, url: doc.url, title: doc.title });
+            }
+          }
+          return json({ ok: true, ...extracted, figures });
+        }
+
         if (route === 'research/instrument') {
           const id = String(url.searchParams.get('id') || '').trim();
           const def = findResearchCatalog(id);
@@ -1224,6 +1148,10 @@ export default {
           return new Response(String(out.body), { status: out.status, headers: { 'content-type': `${out.type}; charset=utf-8`, 'cache-control': 'no-store', ...CORS } });
         }
 
+        if (route === 'ai/status' && request.method === 'GET') {
+          return json({ ok: aiConfigured(env), model: AI_MODEL, provider: aiTarget(env).base });
+        }
+
         if (route === 'ai/test') {
           const prompt = String(url.searchParams.get('prompt') || 'Reply with exactly: OK').slice(0, 500);
           const out = await aiTest(env, prompt);
@@ -1234,6 +1162,7 @@ export default {
           const body = (await request.json().catch(() => ({}))) as AiRequest;
           if (body?.task === 'agent') {
             await refresh(env);
+            grantFetchBudget(2);
             const report = agentReport();
             return report ? json(await agentAnswer(body, report, env)) : json({ ok: false, error: 'موتور تحلیل غیرفعال است.' }, 503);
           }

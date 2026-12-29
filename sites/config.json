@@ -266,6 +266,12 @@
       "jump": 8
     },
     {
+      "id": "SMM_AL",
+      "unit": "CNY/t",
+      "freq": "d",
+      "jump": 8
+    },
+    {
       "id": "AO_BASIS",
       "unit": "CNY/t",
       "freq": "d",
