@@ -36,6 +36,7 @@ import {
   formatNewsList,
   aiRespond,
   aiRespondStream,
+  aiHealthCheck,
   parseChartReply,
   parseMindmapReply,
   suggestFollowups,
@@ -1153,6 +1154,11 @@ export default {
 
         if (route === 'ai/status' && request.method === 'GET') {
           return json({ ok: aiConfigured(env), model: AI_MODEL, provider: aiTarget(env).base });
+        }
+
+        if (route === 'ai/health' && request.method === 'GET') {
+          const results = await aiHealthCheck(env);
+          return json({ ok: results.some((r) => r.ok), generatedAt: new Date().toISOString(), providers: results });
         }
 
         if (route === 'ai/test') {
