@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T15:15:57.391Z",
+  "generatedAt": "2026-12-30T13:56:00.996Z",
   "method": "Tavily search + Firecrawl search/scrape؛ فقط اعدادی نمایش داده می‌شوند که حداقل دو دامنهٔ مستقل در بازهٔ حداکثر یک روز، با اختلاف حداکثر ۰٫۵٪ تأیید کنند.",
   "providers": [
     "Tavily",
@@ -28,443 +28,13 @@
     }
   },
   "summary": {
-    "verifiedRows": 22,
-    "companiesVerified": 3,
+    "verifiedRows": 9,
+    "companiesVerified": 1,
     "companiesChecked": 51,
     "unverifiedCompanies": 48,
-    "sourceDomains": 8
+    "sourceDomains": 5
   },
   "rows": [
-    {
-      "id": "chalco_al_east",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینیوم A00 (AL99.70) — شرق چین (East China)",
-      "productEn": "A00 aluminium ingot (AL99.70) — East China",
-      "scope": "East China",
-      "unit": "CNY/t",
-      "note": "تحویل نقدی؛ لیست روزانهٔ رسمی شرکت چالکو با منبع دوم تطبیق داده شد.",
-      "value": 18510,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 18510,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 18510,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 18510,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_al_south",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینیوم A00 (AL99.70) — جنوب چین (South China)",
-      "productEn": "A00 aluminium ingot (AL99.70) — South China",
-      "scope": "South China",
-      "unit": "CNY/t",
-      "note": "تحویل نقدی؛ لیست روزانهٔ رسمی شرکت چالکو با منبع دوم تطبیق داده شد.",
-      "value": 18450,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_al_southwest",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینیوم A00 (AL99.70) — جنوب‌غرب چین (Southwest China)",
-      "productEn": "A00 aluminium ingot (AL99.70) — Southwest China",
-      "scope": "Southwest China",
-      "unit": "CNY/t",
-      "note": "تحویل نقدی؛ لیست روزانهٔ رسمی شرکت چالکو با منبع دوم تطبیق داده شد.",
-      "value": 18450,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 18450,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_al_central",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینیوم A00 (AL99.70) — مرکز چین / ژونگیوان (Central China)",
-      "productEn": "A00 aluminium ingot (AL99.70) — Central China",
-      "scope": "Central China",
-      "unit": "CNY/t",
-      "note": "تحویل نقدی؛ لیست روزانهٔ رسمی شرکت چالکو با منبع دوم تطبیق داده شد.",
-      "value": 18380,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 18380,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 18380,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 18380,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_ao_shandong",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینای متالورژیکی — شاندونگ",
-      "productEn": "Smelter-grade alumina — Shandong",
-      "scope": "Shandong",
-      "unit": "CNY/t",
-      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
-      "value": 2685,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 2685,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 2685,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 2685,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_ao_henan",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینای متالورژیکی — هنان",
-      "productEn": "Smelter-grade alumina — Henan",
-      "scope": "Henan",
-      "unit": "CNY/t",
-      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
-      "value": 2710,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_ao_shanxi",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینای متالورژیکی — شانشی",
-      "productEn": "Smelter-grade alumina — Shanxi",
-      "scope": "Shanxi",
-      "unit": "CNY/t",
-      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
-      "value": 2710,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 2710,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_ao_guizhou",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینای متالورژیکی — گوئیژو",
-      "productEn": "Smelter-grade alumina — Guizhou",
-      "scope": "Guizhou",
-      "unit": "CNY/t",
-      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
-      "value": 2715,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 2715,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 2715,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 2715,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "chalco_ao_guangxi",
-      "category": "company",
-      "company": "Chalco (Chinalco)",
-      "companyFa": "چالکو (China Aluminum Corporation of China)",
-      "product": "آلومینای متالورژیکی — گوانگشی",
-      "productEn": "Smelter-grade alumina — Guangxi",
-      "scope": "Guangxi",
-      "unit": "CNY/t",
-      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
-      "value": 2630,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "China Aluminum Corporation (Chalco) — official daily quote",
-          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261228_184717.html",
-          "domain": "chalco.com",
-          "value": 2630,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
-          "url": "http://www.i001.com/showxjs_002_0_302930.shtml",
-          "domain": "i001.com",
-          "value": 2630,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/chalco/2026/12-28/1798429079674451.shtml",
-          "domain": "market.cnal.com",
-          "value": 2630,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "hongqiao_al",
-      "category": "company",
-      "company": "China Hongqiao",
-      "companyFa": "چاینا هونگ‌چیائو (China Hongqiao / Weiqiao)",
-      "product": "آلومینیوم شمش (Hongqiao Aluminium Ingot)",
-      "productEn": "Hongqiao aluminium ingot",
-      "scope": "China spot",
-      "unit": "CNY/t",
-      "note": "شمش آلومینیوم هونگ‌چیائو؛ دو منبع مستقل بازار.",
-      "value": 18690,
-      "date": "2026-12-28",
-      "verifiedBy": 3,
-      "sources": [
-        {
-          "name": "AluSeek — China aluminium spot prices",
-          "url": "https://www.aluseek.com/prices",
-          "domain": "aluseek.com",
-          "value": 18690,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
-          "url": "https://www.lvdingjia.com/price/hongqiao",
-          "domain": "lvdingjia.com",
-          "value": 18690,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798427520674449.shtml",
-          "domain": "market.cnal.com",
-          "value": 18690,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
     {
       "id": "baotai_adc12",
       "category": "company",
@@ -477,7 +47,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 19400,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -495,15 +65,6 @@
           "value": 19400,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 19400,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -520,7 +81,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 18900,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -538,15 +99,6 @@
           "value": 18900,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 18900,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -563,7 +115,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 20300,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -581,15 +133,6 @@
           "value": 20300,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 20300,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -606,7 +149,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 21000,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -624,15 +167,6 @@
           "value": 21000,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 21000,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -649,7 +183,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 20500,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -667,15 +201,6 @@
           "value": 20500,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 20500,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -692,7 +217,7 @@
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
       "value": 18400,
       "date": "2026-12-28",
-      "verifiedBy": 3,
+      "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
@@ -710,117 +235,6 @@
           "value": 18400,
           "date": "2026-12-28",
           "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 18400,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "baotai_rod_6063_1",
-      "category": "company",
-      "company": "Jiangxi Baotai",
-      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
-      "product": "میلهٔ آلومینیوم 6063 درجه یک (آهن ≤ 0.25٪)",
-      "productEn": "6063 aluminium rod, grade 1 (Fe ≤ 0.25%)",
-      "scope": "China ex-works (tax included)",
-      "unit": "CNY/t",
-      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 19300,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
-      "sources": [
-        {
-          "name": "江西保太有色金属集团 — official daily sales prices",
-          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
-          "domain": "baotaigroup.com.cn",
-          "value": 19300,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 19300,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "baotai_rod_6063_2",
-      "category": "company",
-      "company": "Jiangxi Baotai",
-      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
-      "product": "میلهٔ آلومینیوم 6063 درجه دو (آهن 0.25–0.35٪)",
-      "productEn": "6063 aluminium rod, grade 2 (Fe 0.25–0.35%)",
-      "scope": "China ex-works (tax included)",
-      "unit": "CNY/t",
-      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 19200,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
-      "sources": [
-        {
-          "name": "江西保太有色金属集团 — official daily sales prices",
-          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
-          "domain": "baotaigroup.com.cn",
-          "value": 19200,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 19200,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
-          "agrees": true
-        }
-      ]
-    },
-    {
-      "id": "baotai_rod_6061f",
-      "category": "company",
-      "company": "Jiangxi Baotai",
-      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
-      "product": "میلهٔ آلومینیوم 6061-F (آهن > 0.35٪)",
-      "productEn": "6061-F aluminium rod (Fe > 0.35%)",
-      "scope": "China ex-works (tax included)",
-      "unit": "CNY/t",
-      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 18900,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
-      "sources": [
-        {
-          "name": "江西保太有色金属集团 — official daily sales prices",
-          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
-          "domain": "baotaigroup.com.cn",
-          "value": 18900,
-          "date": "2026-12-28",
-          "via": "Firecrawl scrape",
-          "agrees": true
-        },
-        {
-          "name": "世铝网 (cnal.com) — daily price tables",
-          "url": "https://market.cnal.com/other/2026/12-28/1798432178674457.shtml",
-          "domain": "market.cnal.com",
-          "value": 18900,
-          "date": "2026-12-28",
-          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
