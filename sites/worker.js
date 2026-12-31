@@ -32847,7 +32847,7 @@ init_inject();
 // src/company-prices-data.ts
 init_inject();
 var COMPANY_PRICES_DATA = {
-  "generatedAt": "2026-12-29T08:09:11.242Z",
+  "generatedAt": "2026-12-31T14:51:44.755Z",
   "method": "Firecrawl/Tavily scrape + numeric candidate extraction (candidates are evidence, not verified prices).",
   "companies": [
     {
@@ -32858,7 +32858,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:07:03.238Z",
+      "extractedAt": "2026-12-31T14:48:14.755Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -32867,16 +32867,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -32913,7 +32913,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://market.cnal.com/hongqiao/"
       ],
-      "extractedAt": "2026-12-29T08:07:04.094Z",
+      "extractedAt": "2026-12-31T14:48:30.435Z",
       "documents": [
         {
           "url": "https://market.cnal.com/hongqiao",
@@ -32932,7 +32932,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html"
       ],
-      "extractedAt": "2026-12-29T08:07:05.139Z",
+      "extractedAt": "2026-12-31T14:48:30.842Z",
       "documents": [
         {
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
@@ -32951,7 +32951,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.xinfagroup.com.cn/"
       ],
-      "extractedAt": "2026-12-29T08:08:10.881Z",
+      "extractedAt": "2026-12-31T14:49:10.344Z",
       "documents": [
         {
           "url": "https://www.xinfagroup.com.cn/",
@@ -32972,7 +32972,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://dzxs.easthope.cn/product?cateid=20"
       ],
-      "extractedAt": "2026-12-29T08:08:11.223Z",
+      "extractedAt": "2026-12-31T14:49:17.329Z",
       "documents": [
         {
           "url": "https://dzxs.easthope.cn/product?cateid=20",
@@ -32991,7 +32991,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.nanshan.com.cn/"
       ],
-      "extractedAt": "2026-12-29T08:08:12.268Z",
+      "extractedAt": "2026-12-31T14:49:23.958Z",
       "documents": [
         {
           "url": "https://www.nanshan.com.cn/",
@@ -33010,7 +33010,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.jinjiang-group.com/"
       ],
-      "extractedAt": "2026-12-29T08:08:57.550Z",
+      "extractedAt": "2026-12-31T14:50:08.641Z",
       "documents": [
         {
           "url": "http://www.jinjiang-group.com/",
@@ -33031,7 +33031,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:08:57.551Z",
+      "extractedAt": "2026-12-31T14:50:08.642Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33040,16 +33040,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -33086,7 +33086,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://wanjigroup.com/home-prod-cid-42.html"
       ],
-      "extractedAt": "2026-12-29T08:08:57.746Z",
+      "extractedAt": "2026-12-31T14:50:13.112Z",
       "documents": [
         {
           "url": "http://wanjigroup.com/home-prod-cid-42.html",
@@ -33105,7 +33105,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.114Z",
+      "extractedAt": "2026-12-31T14:50:21.081Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33114,79 +33114,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33202,7 +33209,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.115Z",
+      "extractedAt": "2026-12-31T14:50:21.082Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33211,79 +33218,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33299,7 +33313,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.117Z",
+      "extractedAt": "2026-12-31T14:50:21.083Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33308,79 +33322,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33396,7 +33417,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.118Z",
+      "extractedAt": "2026-12-31T14:50:21.084Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33405,79 +33426,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33493,7 +33521,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.119Z",
+      "extractedAt": "2026-12-31T14:50:21.084Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33502,79 +33530,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33590,7 +33625,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.120Z",
+      "extractedAt": "2026-12-31T14:50:21.085Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33599,79 +33634,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33687,7 +33729,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.121Z",
+      "extractedAt": "2026-12-31T14:50:21.085Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33696,79 +33738,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33784,7 +33833,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.121Z",
+      "extractedAt": "2026-12-31T14:50:21.086Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33793,79 +33842,86 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18360,
+          "value": 18285,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2701 | 18595 | 18360 | 18430 | -165 | 50282 | 66454 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18075,
+          "value": 28428,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2702 | 18330 | 18075 | 18160 | -170 | 449939 | 289388 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18055,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2703 | 18310 | 18055 | 18145 | -165 | 229919 | 255432 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 36418,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2704 | 18315 | 18075 | 18170 | -145 | 36418 | 91198 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 18090,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2705 | 18335 | 18090 | 18180 | -155 | 60747 | 100726 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2701 | 18155 | 18285 | 17945 | -210 | 28428 | 32099 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18070,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2702 | 17850 | 18070 | 17795 | -55 | 690383 | 230582 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 11645,
+          "value": 18075,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2706 | 18310 | 18070 | 18145 | -165 | 11645 | 41026 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2703 | 17830 | 18075 | 17790 | -40 | 434482 | 292318 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18080,
+          "value": 18100,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2707 | 18320 | 18080 | 18125 | -195 | 5745 | 23773 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2704 | 17835 | 18100 | 17885 | 50 | 70318 | 101383 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18120,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2705 | 17850 | 18120 | 17855 | 5 | 120121 | 110820 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18110,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2706 | 17820 | 18110 | 17845 | 25 | 27431 | 43498 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18125,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 12741,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2707 | 17845 | 18125 | 17830 | -15 | 12741 | 27031 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "url": "https://al.100ppi.com/price",
+          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
+        },
+        {
+          "value": 18085,
+          "unit": "CNY/t",
+          "context": "| \u94DD | 2708 | 17860 | 18085 | 17815 | -45 | 5805 | 15402 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
           "value": 18065,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2708 | 18285 | 18065 | 18125 | -160 | 3455 | 13375 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         },
         {
-          "value": 18040,
+          "value": 14173,
           "unit": "CNY/t",
-          "context": "| \u94DD | 2710 | 18170 | 18040 | 18065 | -105 | 2569 | 10257 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
-          "url": "https://al.100ppi.com/price",
-          "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
-        },
-        {
-          "value": 17970,
-          "unit": "CNY/t",
-          "context": "| \u94DD | 2711 | 18105 | 17970 | 18010 | -95 | 1913 | 7592 | \u5143/\u5428 | 2026-12-28 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
+          "context": "| \u94DD | 2709 | 17820 | 18065 | 17850 | 30 | 8940 | 14173 | \u5143/\u5428 | 2026-12-31 | \u4E0A\u6D77\u671F\u8D27\u4EA4\u6613\u6240 |",
           "url": "https://al.100ppi.com/price",
           "title": "\u94DD\u4E1A\u4EA7\u4E1A\u7F51 - \u94DD\u4E1A\u4EF7\u683C\u3001\u94DD\u4E1A\u884C\u60C5\u4E0E\u94DD\u4E1A\u8D44\u8BAF\u670D\u52A1\u5E73\u53F0 - \u751F\u610F\u793E\u94DD\u4E1A\u9891\u9053"
         }
@@ -33881,7 +33937,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://ldgs.spic.com.cn/"
       ],
-      "extractedAt": "2026-12-29T08:09:03.549Z",
+      "extractedAt": "2026-12-31T14:50:48.026Z",
       "documents": [
         {
           "url": "http://ldgs.spic.com.cn/",
@@ -33900,7 +33956,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.qylyjt.cn/"
       ],
-      "extractedAt": "2026-12-29T08:09:04.471Z",
+      "extractedAt": "2026-12-31T14:50:55.902Z",
       "documents": [
         {
           "url": "http://www.qylyjt.cn/",
@@ -33919,7 +33975,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.joinworld.com/prduct_list.html"
       ],
-      "extractedAt": "2026-12-29T08:09:05.689Z",
+      "extractedAt": "2026-12-31T14:51:04.417Z",
       "documents": [
         {
           "url": "https://www.joinworld.com/prduct_list.html",
@@ -33938,7 +33994,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jlbkjt.com/"
       ],
-      "extractedAt": "2026-12-29T08:09:06.681Z",
+      "extractedAt": "2026-12-31T14:51:14.231Z",
       "documents": [
         {
           "url": "https://www.jlbkjt.com/",
@@ -33957,7 +34013,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jiugang.com/"
       ],
-      "extractedAt": "2026-12-29T08:09:07.896Z",
+      "extractedAt": "2026-12-31T14:51:21.014Z",
       "documents": [
         {
           "url": "https://www.jiugang.com/",
@@ -33976,7 +34032,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://ldgs.spic.com.cn/"
       ],
-      "extractedAt": "2026-12-29T08:09:07.897Z",
+      "extractedAt": "2026-12-31T14:51:21.014Z",
       "documents": [
         {
           "url": "http://ldgs.spic.com.cn/",
@@ -33995,7 +34051,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jzwfal.com/products_list/2.html"
       ],
-      "extractedAt": "2026-12-29T08:09:08.869Z",
+      "extractedAt": "2026-12-31T14:51:30.867Z",
       "documents": [
         {
           "url": "https://www.jzwfal.com/products_list/2.html",
@@ -34014,7 +34070,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.gzga.com.cn/cn/industrial/class/380.html"
       ],
-      "extractedAt": "2026-12-29T08:09:09.949Z",
+      "extractedAt": "2026-12-31T14:51:38.879Z",
       "documents": [
         {
           "url": "http://www.gzga.com.cn/cn/industrial/class/380.html",
@@ -34033,7 +34089,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.zfsy.com.cn/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.204Z",
+      "extractedAt": "2026-12-31T14:51:44.744Z",
       "documents": [
         {
           "url": "https://www.zfsy.com.cn/",
@@ -34052,7 +34108,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.205Z",
+      "extractedAt": "2026-12-31T14:51:44.745Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34061,16 +34117,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34107,7 +34163,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.206Z",
+      "extractedAt": "2026-12-31T14:51:44.745Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34116,16 +34172,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34162,7 +34218,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.209Z",
+      "extractedAt": "2026-12-31T14:51:44.746Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34171,16 +34227,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34217,7 +34273,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.210Z",
+      "extractedAt": "2026-12-31T14:51:44.746Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34226,16 +34282,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34272,7 +34328,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.211Z",
+      "extractedAt": "2026-12-31T14:51:44.746Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34281,16 +34337,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34327,7 +34383,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.212Z",
+      "extractedAt": "2026-12-31T14:51:44.747Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34336,16 +34392,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34382,7 +34438,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.214Z",
+      "extractedAt": "2026-12-31T14:51:44.747Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34391,16 +34447,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34437,7 +34493,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.214Z",
+      "extractedAt": "2026-12-31T14:51:44.748Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34446,16 +34502,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34492,7 +34548,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.215Z",
+      "extractedAt": "2026-12-31T14:51:44.748Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34501,16 +34557,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34547,7 +34603,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.216Z",
+      "extractedAt": "2026-12-31T14:51:44.749Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34556,16 +34612,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34602,7 +34658,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.217Z",
+      "extractedAt": "2026-12-31T14:51:44.749Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34611,16 +34667,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34657,7 +34713,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.218Z",
+      "extractedAt": "2026-12-31T14:51:44.750Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34666,16 +34722,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34712,7 +34768,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.218Z",
+      "extractedAt": "2026-12-31T14:51:44.750Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34721,16 +34777,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34767,7 +34823,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.219Z",
+      "extractedAt": "2026-12-31T14:51:44.750Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34776,16 +34832,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34822,7 +34878,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.224Z",
+      "extractedAt": "2026-12-31T14:51:44.751Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34831,16 +34887,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34877,7 +34933,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.230Z",
+      "extractedAt": "2026-12-31T14:51:44.751Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34886,16 +34942,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34932,7 +34988,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.231Z",
+      "extractedAt": "2026-12-31T14:51:44.751Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34941,16 +34997,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -34987,7 +35043,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.233Z",
+      "extractedAt": "2026-12-31T14:51:44.752Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -34996,16 +35052,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35042,7 +35098,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.238Z",
+      "extractedAt": "2026-12-31T14:51:44.752Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35051,16 +35107,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35097,7 +35153,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.239Z",
+      "extractedAt": "2026-12-31T14:51:44.753Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35106,16 +35162,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35152,7 +35208,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.239Z",
+      "extractedAt": "2026-12-31T14:51:44.753Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35161,16 +35217,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35207,7 +35263,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.240Z",
+      "extractedAt": "2026-12-31T14:51:44.754Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35216,16 +35272,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35262,7 +35318,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.241Z",
+      "extractedAt": "2026-12-31T14:51:44.754Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35271,16 +35327,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35317,7 +35373,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.241Z",
+      "extractedAt": "2026-12-31T14:51:44.755Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35326,16 +35382,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35372,7 +35428,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2026-12-29T08:09:11.242Z",
+      "extractedAt": "2026-12-31T14:51:44.755Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -35381,16 +35437,16 @@ var COMPANY_PRICES_DATA = {
       ],
       "figures": [
         {
-          "value": 18510,
+          "value": 18190,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
         {
-          "value": 18450,
+          "value": 18110,
           "unit": "CNY/t",
-          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18510 | 18450 | 18450 | 18380 |",
+          "context": "| \u94DD\u952D | AL99.70 | \u73B0\u8D27 | 18190 | 18130 | 18110 | 18020 |",
           "url": "https://www.chalco.com/cpyfw/cpbj",
           "title": "\u4EA7\u54C1\u62A5\u4EF7"
         },
@@ -35423,7 +35479,7 @@ var COMPANY_PRICES_DATA = {
   "summary": {
     "companies": 51,
     "withCandidates": 35,
-    "totalCandidates": 223
+    "totalCandidates": 231
   }
 };
 
