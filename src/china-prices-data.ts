@@ -3,7 +3,7 @@
 import type { ChinaPricesPayload } from './china-prices.ts';
 
 export const CHINA_PRICES_DATA: ChinaPricesPayload = {
-  "generatedAt": "2026-12-30T13:56:00.996Z",
+  "generatedAt": "2026-12-31T14:10:39.099Z",
   "method": "Tavily search + Firecrawl search/scrape؛ فقط اعدادی نمایش داده می‌شوند که حداقل دو دامنهٔ مستقل در بازهٔ حداکثر یک روز، با اختلاف حداکثر ۰٫۵٪ تأیید کنند.",
   "providers": [
     "Tavily",
@@ -32,13 +32,271 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
     }
   },
   "summary": {
-    "verifiedRows": 9,
-    "companiesVerified": 1,
+    "verifiedRows": 17,
+    "companiesVerified": 3,
     "companiesChecked": 51,
     "unverifiedCompanies": 48,
-    "sourceDomains": 5
+    "sourceDomains": 7
   },
   "rows": [
+    {
+      "id": "chalco_ao_shandong",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "چالکو (China Aluminum Corporation of China)",
+      "product": "آلومینای متالورژیکی — شاندونگ",
+      "productEn": "Smelter-grade alumina — Shandong",
+      "scope": "Shandong",
+      "unit": "CNY/t",
+      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
+      "value": 2685,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) — official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2685,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2685,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2685,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_henan",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "چالکو (China Aluminum Corporation of China)",
+      "product": "آلومینای متالورژیکی — هنان",
+      "productEn": "Smelter-grade alumina — Henan",
+      "scope": "Henan",
+      "unit": "CNY/t",
+      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
+      "value": 2710,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) — official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2710,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_shanxi",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "چالکو (China Aluminum Corporation of China)",
+      "product": "آلومینای متالورژیکی — شانشی",
+      "productEn": "Smelter-grade alumina — Shanxi",
+      "scope": "Shanxi",
+      "unit": "CNY/t",
+      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
+      "value": 2710,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) — official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2710,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_guizhou",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "چالکو (China Aluminum Corporation of China)",
+      "product": "آلومینای متالورژیکی — گوئیژو",
+      "productEn": "Smelter-grade alumina — Guizhou",
+      "scope": "Guizhou",
+      "unit": "CNY/t",
+      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
+      "value": 2715,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) — official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2715,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2715,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2715,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_guangxi",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "چالکو (China Aluminum Corporation of China)",
+      "product": "آلومینای متالورژیکی — گوانگشی",
+      "productEn": "Smelter-grade alumina — Guangxi",
+      "scope": "Guangxi",
+      "unit": "CNY/t",
+      "note": "قیمت نقدی اعلامی چالکو؛ با تبلیغات/بازنشر مستقل تأیید شد.",
+      "value": 2630,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) — official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2630,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "中国金属资讯网 (i001.com) — Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2630,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2630,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "hongqiao_al",
+      "category": "company",
+      "company": "China Hongqiao",
+      "companyFa": "چاینا هونگ‌چیائو (China Hongqiao / Weiqiao)",
+      "product": "آلومینیوم شمش (Hongqiao Aluminium Ingot)",
+      "productEn": "Hongqiao aluminium ingot",
+      "scope": "China spot",
+      "unit": "CNY/t",
+      "note": "شمش آلومینیوم هونگ‌چیائو؛ دو منبع مستقل بازار.",
+      "value": 18030,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "AluSeek — China aluminium spot prices",
+          "url": "https://www.aluseek.com/prices",
+          "domain": "aluseek.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
+          "url": "https://www.lvdingjia.com/price/hongqiao",
+          "domain": "lvdingjia.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798687913674632.shtml",
+          "domain": "market.cnal.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
     {
       "id": "baotai_adc12",
       "category": "company",
@@ -49,16 +307,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 19400,
-      "date": "2026-12-28",
+      "value": 19100,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 19400,
-          "date": "2026-12-28",
+          "value": 19100,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -66,10 +324,19 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 19400,
-          "date": "2026-12-28",
+          "value": 19100,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19200,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": false
         }
       ]
     },
@@ -83,16 +350,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 18900,
-      "date": "2026-12-28",
+      "value": 18600,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 18900,
-          "date": "2026-12-28",
+          "value": 18600,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -100,10 +367,19 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 18900,
-          "date": "2026-12-28",
+          "value": 18600,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18700,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": false
         }
       ]
     },
@@ -117,16 +393,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 20300,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 20000,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 20300,
-          "date": "2026-12-28",
+          "value": 20000,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -134,9 +410,18 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 20300,
-          "date": "2026-12-28",
+          "value": 20000,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20100,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -151,16 +436,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 21000,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 20700,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 21000,
-          "date": "2026-12-28",
+          "value": 20700,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -168,9 +453,18 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 21000,
-          "date": "2026-12-28",
+          "value": 20700,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20800,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -185,16 +479,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 20500,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 20200,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 20500,
-          "date": "2026-12-28",
+          "value": 20200,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -202,9 +496,18 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 20500,
-          "date": "2026-12-28",
+          "value": 20200,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20300,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -219,16 +522,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
-      "value": 18400,
-      "date": "2026-12-28",
+      "value": 18100,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "江西保太有色金属集团 — official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 18400,
-          "date": "2026-12-28",
+          "value": 18100,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -236,43 +539,120 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "大沥铝材网 (lvdingjia.com) — daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 18400,
-          "date": "2026-12-28",
+          "value": 18100,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18200,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": false
+        }
+      ]
+    },
+    {
+      "id": "baotai_rod_6063_1",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
+      "product": "میلهٔ آلومینیوم 6063 درجه یک (آهن ≤ 0.25٪)",
+      "productEn": "6063 aluminium rod, grade 1 (Fe ≤ 0.25%)",
+      "scope": "China ex-works (tax included)",
+      "unit": "CNY/t",
+      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
+      "value": 19100,
+      "date": "2026-12-31",
+      "verifiedBy": 2,
+      "sources": [
+        {
+          "name": "江西保太有色金属集团 — official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 19100,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19100,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
     },
     {
-      "id": "smm_ao",
-      "category": "index",
-      "company": "SMM",
-      "companyFa": "شانگهای متالز مارکت (SMM)",
-      "product": "شاخص آلومینای چین (Al₂O₃ ≥ 98.5%)",
-      "productEn": "SMM China Alumina Index (Al₂O₃ ≥ 98.5%)",
-      "scope": "China ex-works",
+      "id": "baotai_rod_6063_2",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
+      "product": "میلهٔ آلومینیوم 6063 درجه دو (آهن 0.25–0.35٪)",
+      "productEn": "6063 aluminium rod, grade 2 (Fe 0.25–0.35%)",
+      "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
-      "note": "شاخص SMM؛ دو منبع مستقل (SMM news + AluSeek) با اختلاف کمتر از ۰٫۵٪ تأیید شد.",
-      "value": 2640.7,
-      "date": "2026-12-28",
+      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
+      "value": 19000,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
-          "name": "Shanghai Metals Market (SMM) news",
-          "url": "https://news.metal.com/newscontent/KSAREUE36PPKFBY7HNJQUM2SGT7SFOEBN7EE55Y-smm-alumina-spot-indices-edge-lower-on-dec-28",
-          "domain": "news.metal.com",
-          "value": 2640.7,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "name": "江西保太有色金属集团 — official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 19000,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
           "agrees": true
         },
         {
-          "name": "AluSeek — China aluminium spot prices",
-          "url": "https://www.aluseek.com/prices",
-          "domain": "aluseek.com",
-          "value": 2640.7,
-          "date": "2026-12-28",
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19000,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "baotai_rod_6061f",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "جیانگشی بائوتای (江西保太有色金属集团)",
+      "product": "میلهٔ آلومینیوم 6061-F (آهن > 0.35٪)",
+      "productEn": "6061-F aluminium rod (Fe > 0.35%)",
+      "scope": "China ex-works (tax included)",
+      "unit": "CNY/t",
+      "note": "قیمت فروش روزانهٔ رسمی گروه بائوتای؛ با منبع مستقل (lvdingjia / cnal) تطبیق داده شد.",
+      "value": 18700,
+      "date": "2026-12-31",
+      "verifiedBy": 2,
+      "sources": [
+        {
+          "name": "江西保太有色金属集团 — official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 18700,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "世铝网 (cnal.com) — daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18700,
+          "date": "2026-12-31",
+          "via": "世铝网 daily table",
           "agrees": true
         }
       ]
@@ -287,16 +667,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "Shanghai / East China",
       "unit": "CNY/t",
       "note": "شاخص نقدی SMM A00؛ با قیمت بازار Shanghai A00 در AluSeek تطبیق داده شد.",
-      "value": 18510,
-      "date": "2026-12-28",
+      "value": 17850,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "Worthwill — SMM China aluminium price",
           "url": "https://www.worthwillaluminium.com/aluminum-price/smm/",
           "domain": "worthwillaluminium.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -304,8 +684,8 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "AluSeek — China aluminium spot prices",
           "url": "https://www.aluseek.com/prices",
           "domain": "aluseek.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         }
@@ -321,16 +701,16 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
       "scope": "China spot",
       "unit": "CNY/t",
       "note": "قیمت A00 چانگ‌جیانگ؛ دو منبع بازار مستقل.",
-      "value": 18520,
-      "date": "2026-12-28",
+      "value": 17850,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "Worthwill — SMM China aluminium price",
           "url": "https://www.worthwillaluminium.com/aluminum-price/changjiang/",
           "domain": "worthwillaluminium.com",
-          "value": 18520,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -338,8 +718,8 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
           "name": "AluSeek — China aluminium spot prices",
           "url": "https://www.aluseek.com/prices",
           "domain": "aluseek.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         }
@@ -862,8 +1242,8 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
     {
       "key": "smm_ao",
       "name": "SMM Alumina Index",
-      "status": "verified",
-      "note": "شاخص آلومینای چین؛ تأیید دو منبع."
+      "status": "unverified",
+      "note": "دادهٔ تأییدشده پیدا نشد."
     },
     {
       "key": "smm_al",
@@ -874,13 +1254,13 @@ export const CHINA_PRICES_DATA: ChinaPricesPayload = {
   ],
   "reference": {
     "lmeOfficialSettlement": {
-      "value": 2657,
-      "date": "2026-12-24",
+      "value": 2538,
+      "date": "2026-12-30",
       "unit": "USD/t"
     },
     "smmA00UsdReference": {
-      "value": 2775,
-      "date": "2026-12-28",
+      "value": 2683,
+      "date": "2026-12-31",
       "unit": "USD/t"
     }
   }
