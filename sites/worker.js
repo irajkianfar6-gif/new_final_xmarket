@@ -28837,7 +28837,7 @@ init_inject();
 // src/china-prices-data.ts
 init_inject();
 var CHINA_PRICES_DATA = {
-  "generatedAt": "2026-12-30T13:56:00.996Z",
+  "generatedAt": "2026-12-31T14:10:39.099Z",
   "method": "Tavily search + Firecrawl search/scrape\u061B \u0641\u0642\u0637 \u0627\u0639\u062F\u0627\u062F\u06CC \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F \u06A9\u0647 \u062D\u062F\u0627\u0642\u0644 \u062F\u0648 \u062F\u0627\u0645\u0646\u0647\u0654 \u0645\u0633\u062A\u0642\u0644 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06CC\u06A9 \u0631\u0648\u0632\u060C \u0628\u0627 \u0627\u062E\u062A\u0644\u0627\u0641 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F0\u066B\u06F5\u066A \u062A\u0623\u06CC\u06CC\u062F \u06A9\u0646\u0646\u062F.",
   "providers": [
     "Tavily",
@@ -28866,13 +28866,271 @@ var CHINA_PRICES_DATA = {
     }
   },
   "summary": {
-    "verifiedRows": 9,
-    "companiesVerified": 1,
+    "verifiedRows": 17,
+    "companiesVerified": 3,
     "companiesChecked": 51,
     "unverifiedCompanies": 48,
-    "sourceDomains": 5
+    "sourceDomains": 7
   },
   "rows": [
+    {
+      "id": "chalco_ao_shandong",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "\u0686\u0627\u0644\u06A9\u0648 (China Aluminum Corporation of China)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0645\u062A\u0627\u0644\u0648\u0631\u0698\u06CC\u06A9\u06CC \u2014 \u0634\u0627\u0646\u062F\u0648\u0646\u06AF",
+      "productEn": "Smelter-grade alumina \u2014 Shandong",
+      "scope": "Shandong",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0646\u0642\u062F\u06CC \u0627\u0639\u0644\u0627\u0645\u06CC \u0686\u0627\u0644\u06A9\u0648\u061B \u0628\u0627 \u062A\u0628\u0644\u06CC\u063A\u0627\u062A/\u0628\u0627\u0632\u0646\u0634\u0631 \u0645\u0633\u062A\u0642\u0644 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
+      "value": 2685,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) \u2014 official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2685,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E2D\u56FD\u91D1\u5C5E\u8D44\u8BAF\u7F51 (i001.com) \u2014 Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2685,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2685,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_henan",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "\u0686\u0627\u0644\u06A9\u0648 (China Aluminum Corporation of China)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0645\u062A\u0627\u0644\u0648\u0631\u0698\u06CC\u06A9\u06CC \u2014 \u0647\u0646\u0627\u0646",
+      "productEn": "Smelter-grade alumina \u2014 Henan",
+      "scope": "Henan",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0646\u0642\u062F\u06CC \u0627\u0639\u0644\u0627\u0645\u06CC \u0686\u0627\u0644\u06A9\u0648\u061B \u0628\u0627 \u062A\u0628\u0644\u06CC\u063A\u0627\u062A/\u0628\u0627\u0632\u0646\u0634\u0631 \u0645\u0633\u062A\u0642\u0644 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
+      "value": 2710,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) \u2014 official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E2D\u56FD\u91D1\u5C5E\u8D44\u8BAF\u7F51 (i001.com) \u2014 Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2710,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_shanxi",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "\u0686\u0627\u0644\u06A9\u0648 (China Aluminum Corporation of China)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0645\u062A\u0627\u0644\u0648\u0631\u0698\u06CC\u06A9\u06CC \u2014 \u0634\u0627\u0646\u0634\u06CC",
+      "productEn": "Smelter-grade alumina \u2014 Shanxi",
+      "scope": "Shanxi",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0646\u0642\u062F\u06CC \u0627\u0639\u0644\u0627\u0645\u06CC \u0686\u0627\u0644\u06A9\u0648\u061B \u0628\u0627 \u062A\u0628\u0644\u06CC\u063A\u0627\u062A/\u0628\u0627\u0632\u0646\u0634\u0631 \u0645\u0633\u062A\u0642\u0644 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
+      "value": 2710,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) \u2014 official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E2D\u56FD\u91D1\u5C5E\u8D44\u8BAF\u7F51 (i001.com) \u2014 Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2710,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2710,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_guizhou",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "\u0686\u0627\u0644\u06A9\u0648 (China Aluminum Corporation of China)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0645\u062A\u0627\u0644\u0648\u0631\u0698\u06CC\u06A9\u06CC \u2014 \u06AF\u0648\u0626\u06CC\u0698\u0648",
+      "productEn": "Smelter-grade alumina \u2014 Guizhou",
+      "scope": "Guizhou",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0646\u0642\u062F\u06CC \u0627\u0639\u0644\u0627\u0645\u06CC \u0686\u0627\u0644\u06A9\u0648\u061B \u0628\u0627 \u062A\u0628\u0644\u06CC\u063A\u0627\u062A/\u0628\u0627\u0632\u0646\u0634\u0631 \u0645\u0633\u062A\u0642\u0644 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
+      "value": 2715,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) \u2014 official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2715,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E2D\u56FD\u91D1\u5C5E\u8D44\u8BAF\u7F51 (i001.com) \u2014 Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2715,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2715,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "chalco_ao_guangxi",
+      "category": "company",
+      "company": "Chalco (Chinalco)",
+      "companyFa": "\u0686\u0627\u0644\u06A9\u0648 (China Aluminum Corporation of China)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0645\u062A\u0627\u0644\u0648\u0631\u0698\u06CC\u06A9\u06CC \u2014 \u06AF\u0648\u0627\u0646\u06AF\u0634\u06CC",
+      "productEn": "Smelter-grade alumina \u2014 Guangxi",
+      "scope": "Guangxi",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0646\u0642\u062F\u06CC \u0627\u0639\u0644\u0627\u0645\u06CC \u0686\u0627\u0644\u06A9\u0648\u061B \u0628\u0627 \u062A\u0628\u0644\u06CC\u063A\u0627\u062A/\u0628\u0627\u0632\u0646\u0634\u0631 \u0645\u0633\u062A\u0642\u0644 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
+      "value": 2630,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "China Aluminum Corporation (Chalco) \u2014 official daily quote",
+          "url": "https://www.chalco.com/cpyfw/cpbj/2020bj/202612/t20261230_184904.html",
+          "domain": "chalco.com",
+          "value": 2630,
+          "date": "2026-12-30",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E2D\u56FD\u91D1\u5C5E\u8D44\u8BAF\u7F51 (i001.com) \u2014 Chalco daily quote",
+          "url": "http://www.i001.com/showxjs_002_0_302977.shtml",
+          "domain": "i001.com",
+          "value": 2630,
+          "date": "2026-12-30",
+          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/chalco/2026/12-31/1798698468674638.shtml",
+          "domain": "market.cnal.com",
+          "value": 2630,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "hongqiao_al",
+      "category": "company",
+      "company": "China Hongqiao",
+      "companyFa": "\u0686\u0627\u06CC\u0646\u0627 \u0647\u0648\u0646\u06AF\u200C\u0686\u06CC\u0627\u0626\u0648 (China Hongqiao / Weiqiao)",
+      "product": "\u0622\u0644\u0648\u0645\u06CC\u0646\u06CC\u0648\u0645 \u0634\u0645\u0634 (Hongqiao Aluminium Ingot)",
+      "productEn": "Hongqiao aluminium ingot",
+      "scope": "China spot",
+      "unit": "CNY/t",
+      "note": "\u0634\u0645\u0634 \u0622\u0644\u0648\u0645\u06CC\u0646\u06CC\u0648\u0645 \u0647\u0648\u0646\u06AF\u200C\u0686\u06CC\u0627\u0626\u0648\u061B \u062F\u0648 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 \u0628\u0627\u0632\u0627\u0631.",
+      "value": 18030,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
+      "sources": [
+        {
+          "name": "AluSeek \u2014 China aluminium spot prices",
+          "url": "https://www.aluseek.com/prices",
+          "domain": "aluseek.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
+          "url": "https://www.lvdingjia.com/price/hongqiao",
+          "domain": "lvdingjia.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798687913674632.shtml",
+          "domain": "market.cnal.com",
+          "value": 18030,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
     {
       "id": "baotai_adc12",
       "category": "company",
@@ -28883,16 +29141,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 19400,
-      "date": "2026-12-28",
+      "value": 19100,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 19400,
-          "date": "2026-12-28",
+          "value": 19100,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -28900,10 +29158,19 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 19400,
-          "date": "2026-12-28",
+          "value": 19100,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19200,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": false
         }
       ]
     },
@@ -28917,16 +29184,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 18900,
-      "date": "2026-12-28",
+      "value": 18600,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 18900,
-          "date": "2026-12-28",
+          "value": 18600,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -28934,10 +29201,19 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 18900,
-          "date": "2026-12-28",
+          "value": 18600,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18700,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": false
         }
       ]
     },
@@ -28951,16 +29227,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 20300,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 2e4,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 20300,
-          "date": "2026-12-28",
+          "value": 2e4,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -28968,9 +29244,18 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 20300,
-          "date": "2026-12-28",
+          "value": 2e4,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20100,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
           "agrees": true
         }
       ]
@@ -28985,16 +29270,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 21e3,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 20700,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 21e3,
-          "date": "2026-12-28",
+          "value": 20700,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -29002,9 +29287,18 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 21e3,
-          "date": "2026-12-28",
+          "value": 20700,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20800,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
           "agrees": true
         }
       ]
@@ -29019,16 +29313,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 20500,
-      "date": "2026-12-28",
-      "verifiedBy": 2,
+      "value": 20200,
+      "date": "2026-12-31",
+      "verifiedBy": 3,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 20500,
-          "date": "2026-12-28",
+          "value": 20200,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -29036,9 +29330,18 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 20500,
-          "date": "2026-12-28",
+          "value": 20200,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 20300,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
           "agrees": true
         }
       ]
@@ -29053,16 +29356,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 18400,
-      "date": "2026-12-28",
+      "value": 18100,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
           "domain": "baotaigroup.com.cn",
-          "value": 18400,
-          "date": "2026-12-28",
+          "value": 18100,
+          "date": "2026-12-30",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -29070,43 +29373,120 @@ var CHINA_PRICES_DATA = {
           "name": "\u5927\u6CA5\u94DD\u6750\u7F51 (lvdingjia.com) \u2014 daily spot prices",
           "url": "https://www.lvdingjia.com/price/bt_lvding/",
           "domain": "lvdingjia.com",
-          "value": 18400,
-          "date": "2026-12-28",
+          "value": 18100,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18200,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": false
+        }
+      ]
+    },
+    {
+      "id": "baotai_rod_6063_1",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "\u062C\u06CC\u0627\u0646\u06AF\u0634\u06CC \u0628\u0627\u0626\u0648\u062A\u0627\u06CC (\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2)",
+      "product": "\u0645\u06CC\u0644\u0647\u0654 \u0622\u0644\u0648\u0645\u06CC\u0646\u06CC\u0648\u0645 6063 \u062F\u0631\u062C\u0647 \u06CC\u06A9 (\u0622\u0647\u0646 \u2264 0.25\u066A)",
+      "productEn": "6063 aluminium rod, grade 1 (Fe \u2264 0.25%)",
+      "scope": "China ex-works (tax included)",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
+      "value": 19100,
+      "date": "2026-12-31",
+      "verifiedBy": 2,
+      "sources": [
+        {
+          "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 19100,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19100,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
           "agrees": true
         }
       ]
     },
     {
-      "id": "smm_ao",
-      "category": "index",
-      "company": "SMM",
-      "companyFa": "\u0634\u0627\u0646\u06AF\u0647\u0627\u06CC \u0645\u062A\u0627\u0644\u0632 \u0645\u0627\u0631\u06A9\u062A (SMM)",
-      "product": "\u0634\u0627\u062E\u0635 \u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0686\u06CC\u0646 (Al\u2082O\u2083 \u2265 98.5%)",
-      "productEn": "SMM China Alumina Index (Al\u2082O\u2083 \u2265 98.5%)",
-      "scope": "China ex-works",
+      "id": "baotai_rod_6063_2",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "\u062C\u06CC\u0627\u0646\u06AF\u0634\u06CC \u0628\u0627\u0626\u0648\u062A\u0627\u06CC (\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2)",
+      "product": "\u0645\u06CC\u0644\u0647\u0654 \u0622\u0644\u0648\u0645\u06CC\u0646\u06CC\u0648\u0645 6063 \u062F\u0631\u062C\u0647 \u062F\u0648 (\u0622\u0647\u0646 0.25\u20130.35\u066A)",
+      "productEn": "6063 aluminium rod, grade 2 (Fe 0.25\u20130.35%)",
+      "scope": "China ex-works (tax included)",
       "unit": "CNY/t",
-      "note": "\u0634\u0627\u062E\u0635 SMM\u061B \u062F\u0648 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (SMM news + AluSeek) \u0628\u0627 \u0627\u062E\u062A\u0644\u0627\u0641 \u06A9\u0645\u062A\u0631 \u0627\u0632 \u06F0\u066B\u06F5\u066A \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F.",
-      "value": 2640.7,
-      "date": "2026-12-28",
+      "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
+      "value": 19e3,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
-          "name": "Shanghai Metals Market (SMM) news",
-          "url": "https://news.metal.com/newscontent/KSAREUE36PPKFBY7HNJQUM2SGT7SFOEBN7EE55Y-smm-alumina-spot-indices-edge-lower-on-dec-28",
-          "domain": "news.metal.com",
-          "value": 2640.7,
-          "date": "2026-12-28",
-          "via": "Tavily/Firecrawl discovery + Firecrawl scrape",
+          "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 19e3,
+          "date": "2026-12-31",
+          "via": "Firecrawl scrape",
           "agrees": true
         },
         {
-          "name": "AluSeek \u2014 China aluminium spot prices",
-          "url": "https://www.aluseek.com/prices",
-          "domain": "aluseek.com",
-          "value": 2640.7,
-          "date": "2026-12-28",
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 19e3,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
+          "agrees": true
+        }
+      ]
+    },
+    {
+      "id": "baotai_rod_6061f",
+      "category": "company",
+      "company": "Jiangxi Baotai",
+      "companyFa": "\u062C\u06CC\u0627\u0646\u06AF\u0634\u06CC \u0628\u0627\u0626\u0648\u062A\u0627\u06CC (\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2)",
+      "product": "\u0645\u06CC\u0644\u0647\u0654 \u0622\u0644\u0648\u0645\u06CC\u0646\u06CC\u0648\u0645 6061-F (\u0622\u0647\u0646 > 0.35\u066A)",
+      "productEn": "6061-F aluminium rod (Fe > 0.35%)",
+      "scope": "China ex-works (tax included)",
+      "unit": "CNY/t",
+      "note": "\u0642\u06CC\u0645\u062A \u0641\u0631\u0648\u0634 \u0631\u0648\u0632\u0627\u0646\u0647\u0654 \u0631\u0633\u0645\u06CC \u06AF\u0631\u0648\u0647 \u0628\u0627\u0626\u0648\u062A\u0627\u06CC\u061B \u0628\u0627 \u0645\u0646\u0628\u0639 \u0645\u0633\u062A\u0642\u0644 (lvdingjia / cnal) \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
+      "value": 18700,
+      "date": "2026-12-31",
+      "verifiedBy": 2,
+      "sources": [
+        {
+          "name": "\u6C5F\u897F\u4FDD\u592A\u6709\u8272\u91D1\u5C5E\u96C6\u56E2 \u2014 official daily sales prices",
+          "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/165.html",
+          "domain": "baotaigroup.com.cn",
+          "value": 18700,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
+          "agrees": true
+        },
+        {
+          "name": "\u4E16\u94DD\u7F51 (cnal.com) \u2014 daily price tables",
+          "url": "https://market.cnal.com/other/2026/12-31/1798698959674642.shtml",
+          "domain": "market.cnal.com",
+          "value": 18700,
+          "date": "2026-12-31",
+          "via": "\u4E16\u94DD\u7F51 daily table",
           "agrees": true
         }
       ]
@@ -29121,16 +29501,16 @@ var CHINA_PRICES_DATA = {
       "scope": "Shanghai / East China",
       "unit": "CNY/t",
       "note": "\u0634\u0627\u062E\u0635 \u0646\u0642\u062F\u06CC SMM A00\u061B \u0628\u0627 \u0642\u06CC\u0645\u062A \u0628\u0627\u0632\u0627\u0631 Shanghai A00 \u062F\u0631 AluSeek \u062A\u0637\u0628\u06CC\u0642 \u062F\u0627\u062F\u0647 \u0634\u062F.",
-      "value": 18510,
-      "date": "2026-12-28",
+      "value": 17850,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "Worthwill \u2014 SMM China aluminium price",
           "url": "https://www.worthwillaluminium.com/aluminum-price/smm/",
           "domain": "worthwillaluminium.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -29138,8 +29518,8 @@ var CHINA_PRICES_DATA = {
           "name": "AluSeek \u2014 China aluminium spot prices",
           "url": "https://www.aluseek.com/prices",
           "domain": "aluseek.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         }
@@ -29155,16 +29535,16 @@ var CHINA_PRICES_DATA = {
       "scope": "China spot",
       "unit": "CNY/t",
       "note": "\u0642\u06CC\u0645\u062A A00 \u0686\u0627\u0646\u06AF\u200C\u062C\u06CC\u0627\u0646\u06AF\u061B \u062F\u0648 \u0645\u0646\u0628\u0639 \u0628\u0627\u0632\u0627\u0631 \u0645\u0633\u062A\u0642\u0644.",
-      "value": 18520,
-      "date": "2026-12-28",
+      "value": 17850,
+      "date": "2026-12-31",
       "verifiedBy": 2,
       "sources": [
         {
           "name": "Worthwill \u2014 SMM China aluminium price",
           "url": "https://www.worthwillaluminium.com/aluminum-price/changjiang/",
           "domain": "worthwillaluminium.com",
-          "value": 18520,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         },
@@ -29172,8 +29552,8 @@ var CHINA_PRICES_DATA = {
           "name": "AluSeek \u2014 China aluminium spot prices",
           "url": "https://www.aluseek.com/prices",
           "domain": "aluseek.com",
-          "value": 18510,
-          "date": "2026-12-28",
+          "value": 17850,
+          "date": "2026-12-31",
           "via": "Firecrawl scrape",
           "agrees": true
         }
@@ -29696,8 +30076,8 @@ var CHINA_PRICES_DATA = {
     {
       "key": "smm_ao",
       "name": "SMM Alumina Index",
-      "status": "verified",
-      "note": "\u0634\u0627\u062E\u0635 \u0622\u0644\u0648\u0645\u06CC\u0646\u0627\u06CC \u0686\u06CC\u0646\u061B \u062A\u0623\u06CC\u06CC\u062F \u062F\u0648 \u0645\u0646\u0628\u0639."
+      "status": "unverified",
+      "note": "\u062F\u0627\u062F\u0647\u0654 \u062A\u0623\u06CC\u06CC\u062F\u0634\u062F\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F."
     },
     {
       "key": "smm_al",
@@ -29708,13 +30088,13 @@ var CHINA_PRICES_DATA = {
   ],
   "reference": {
     "lmeOfficialSettlement": {
-      "value": 2657,
-      "date": "2026-12-24",
+      "value": 2538,
+      "date": "2026-12-30",
       "unit": "USD/t"
     },
     "smmA00UsdReference": {
-      "value": 2775,
-      "date": "2026-12-28",
+      "value": 2683,
+      "date": "2026-12-31",
       "unit": "USD/t"
     }
   }
