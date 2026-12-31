@@ -52,6 +52,7 @@ import { chinaPricesPayload } from '../src/china-prices.ts';
 import { companyPricesPayload } from '../src/company-prices.ts';
 import { formatAnalysisContext, formatChinaPricesContext } from '../src/ai-context.ts';
 import { buildEvidencePack } from '../src/ai-evidence.ts';
+import { autoResearch, researchQueryFor, type AiSource } from '../src/ai-research.ts';
 import {
   researchExtract,
   researchInstrument,
@@ -162,6 +163,8 @@ interface AiPrepared {
   input?: string;
   maxTokens?: number;
   followups?: string[];
+  sources?: AiSource[];
+  process?: string[];
 }
 
 // Builds a live focus-style row for any instrument in the market monitor (WEI / GP tabs),
@@ -240,28 +243,63 @@ async function aiPrepare(env: Env, body: AiRequest): Promise<AiPrepared> {
     newsCount: Math.min(validNews.length, 25),
     newsLatest: Number.isFinite(latestNewsMs) ? new Date(latestNewsMs).toISOString().slice(0, 16).replace('T', ' ') : undefined,
   });
-  const market =
+  let market =
     formatMarketRows(rows, f.generatedAt) + (evidence ? '\n\n' + evidence : '') + (extraCtx ? '\n\n' + extraCtx : '');
-  const news = aiNewsContext();
+  let news = aiNewsContext();
   const rawTask = String(body.task || 'chat').toLowerCase();
+  const process: string[] = ['دریافت داده‌های زندهٔ ترمینال'];
+  let sources: AiSource[] = [];
+  // Automatic web research when platform coverage is thin or the user asks a specific question.
+  try {
+    if (rawTask !== 'translate') {
+      const okRows = rows.filter((r) => r.status === 'ok').length;
+      const coverage = rows.length ? okRows / rows.length : 0;
+      const promptLen = String(body.prompt || '').trim().length;
+      const need = coverage < 0.75 || promptLen >= 4 || rawTask === 'news' || rawTask === 'market' || rawTask === 'brief';
+      if (need) {
+        grantFetchBudget(12);
+        const fallback = rawTask === 'news' ? 'اخبار بازار آلومینیوم و آلومینا' : 'بازار آلومینیوم و آلومینا';
+        const r = await autoResearch(researchEnv(env), researchQueryFor(rawTask, String(body.prompt || ''), fallback));
+        if (r.used) {
+          market = market + '\n\n' + r.context;
+          news = news + '\n\n' + r.context;
+          sources = r.sources;
+          process.push('جستجوی وب' + (r.providers.length ? ' (' + r.providers.join('، ') + ')' : ''));
+        }
+      }
+    }
+  } catch {
+    // research is best-effort; never block the answer
+  }
   if (rawTask === 'explain') {
     let row: Record<string, unknown> | undefined;
     if (body.key) row = rows.find((r) => String(r.key) === String(body.key));
     if (!row && body.id) row = instrumentExplainRow(String(body.id)) || undefined;
-    if (!row) return { status: 404, error: 'شاخص انتخاب‌شده در داده‌های زندهٔ ترمینال پیدا نشد.' };
-    if (String(row.status) !== 'ok') return { status: 422, error: 'برای این شاخص دادهٔ زنده‌ای موجود نیست.' };
-    const ex = buildExplainInput(body, row, rows, f.generatedAt, market, news);
-    if (!ex.ok || !ex.input) return { status: ex.status || 422, error: ex.error || 'ساخت درخواست توضیح ناموفق بود.' };
-    return { status: 200, input: ex.input, maxTokens: 900, followups: ex.followups || [] };
+    if (row && String(row.status) === 'ok') {
+      const ex = buildExplainInput(body, row, rows, f.generatedAt, market, news);
+      if (ex.ok && ex.input) {
+        process.push('تحلیل شاخص و نگارش پاسخ');
+        return { status: 200, input: ex.input, maxTokens: 1500, followups: ex.followups || [], sources, process };
+      }
+    }
+    // No live row for this indicator: answer anyway with a normal reasoned analysis.
+    const nm = String(body.key || body.id || 'این شاخص');
+    const chatBody = { ...body, task: 'chat', prompt: 'شاخص «' + nm + '» را تحلیل کن؛ وضعیت فعلی، روند، محرک‌ها و پیامد آن برای بازار آلومینیوم و آلومینا را توضیح بده.' };
+    const built = buildAiInput(chatBody, { market, news });
+    process.push('تحلیل و نگارش پاسخ');
+    return { status: 200, input: built.input, maxTokens: built.maxTokens, followups: suggestFollowups(built.task), sources, process };
   }
   if (INSIGHT_TASKS.includes(rawTask)) {
     const ctx = { rows, generatedAt: f.generatedAt, market, news, anomalies: anomaliesPayload().anomalies };
     const ins = buildInsightInput(body, ctx);
-    if (!ins.ok || !ins.input) return { status: ins.status || 422, error: ins.error || 'ساخت درخواست تحلیل ناموفق بود.' };
-    return { status: 200, input: ins.input, maxTokens: ins.maxTokens || 1000, followups: ins.followups || [] };
+    if (ins.ok && ins.input) {
+      process.push('تحلیل و نگارش پاسخ');
+      return { status: 200, input: ins.input, maxTokens: ins.maxTokens || 1000, followups: ins.followups || [], sources, process };
+    }
   }
   const { input, maxTokens, task } = buildAiInput(body, { market, news });
-  return { status: 200, input, maxTokens, followups: suggestFollowups(task) };
+  process.push('تحلیل و نگارش پاسخ');
+  return { status: 200, input, maxTokens, followups: suggestFollowups(task), sources, process };
 }
 
 function aiErrorBody(env: Env, status: number, error: string) {
@@ -396,7 +434,7 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
   const input = prep.input;
   const maxTokens = prep.maxTokens || 1000;
   const followups = prep.followups || [];
-  grantFetchBudget(2);
+  grantFetchBudget(6);
   if (body.stream) {
     const enc = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
@@ -409,8 +447,9 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
           }
         };
         try {
+          send('stage', { idx: 2, label: 'تحلیل و نگارش پاسخ' });
           const out = await aiRespondStream(env, input, maxTokens, (d) => send('delta', { text: d }));
-          if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups });
+          if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, sources: prep.sources || [], process: prep.process || [] });
           else send('error', { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error || 'AI request failed' });
         } catch (e) {
           send('error', {
@@ -444,7 +483,7 @@ async function aiChat(env: Env, body: AiRequest): Promise<{ status: number; body
   }
   const out = await aiRespond(env, input, maxTokens);
   const payload = out.ok
-    ? { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups }
+    ? { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, sources: prep.sources || [], process: prep.process || [] }
     : { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error };
   return { status: out.ok ? 200 : out.status, body: payload };
 }

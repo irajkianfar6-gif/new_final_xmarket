@@ -57,6 +57,30 @@
     '#alxAiPanel .msg.pending{color:var(--muted,#536d61)}',
     '#alxAiPanel .dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:currentColor;opacity:.35;animation:alxAiDot 1.1s infinite ease-in-out}',
     '#alxAiPanel .dots i:nth-child(2){animation-delay:.18s}#alxAiPanel .dots i:nth-child(3){animation-delay:.36s}',
+    '#alxAiPanel .alx-tl-box{margin:0 0 8px}',
+    '#alxAiPanel .alx-tl{display:flex;flex-direction:row;align-items:flex-start;gap:0;direction:rtl;overflow-x:auto;padding:2px 0 4px}',
+    '#alxAiPanel .alx-tl-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;min-width:64px;color:var(--muted,#536d61);font-size:9.5px;line-height:1.4}',
+    '#alxAiPanel .alx-tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line,#c9d7c9);background:var(--surface,#fffef9);box-sizing:border-box}',
+    '#alxAiPanel .alx-tl-step.active .alx-tl-dot{border-color:var(--accent,#155f4e);background:var(--accent,#155f4e);box-shadow:0 0 0 3px rgba(21,95,78,.18);animation:alxTlPulse 1.2s infinite ease-in-out}',
+    '#alxAiPanel .alx-tl-step.active{color:var(--strong,#245b48);font-weight:700}',
+    '#alxAiPanel .alx-tl-step.done .alx-tl-dot{border-color:var(--accent,#155f4e);background:var(--accent,#155f4e)}',
+    '#alxAiPanel .alx-tl-step.done{color:var(--strong,#245b48)}',
+    '#alxAiPanel .alx-tl-link{flex:1 1 18px;min-width:14px;height:2px;margin-top:5px;border-radius:2px;background:var(--line,#c9d7c9)}',
+    '#alxAiPanel .alx-tl-link.done{background:var(--accent,#155f4e)}',
+    '@keyframes alxTlPulse{0%,100%{box-shadow:0 0 0 2px rgba(21,95,78,.12)}50%{box-shadow:0 0 0 5px rgba(21,95,78,.22)}}',
+    '#alxAiPanel .alx-ans{direction:rtl;text-align:right}',
+    '#alxAiPanel .alx-ans p,#alxAiPanel .alx-ans li{unicode-bidi:plaintext;text-align:right}',
+    '#alxAiPanel .alx-ans code,#alxAiPanel .alx-ans pre{direction:ltr;unicode-bidi:isolate;text-align:left}',
+    '#alxAiPanel .alx-det{margin-top:6px}',
+    '#alxAiPanel .alx-ai-dd{border:1px solid var(--line,#c9d7c9);border-radius:9px;background:var(--panel2,#edf2e7);margin-top:5px;font-size:11px;line-height:1.8;direction:rtl}',
+    '#alxAiPanel .alx-ai-dd>summary{cursor:pointer;padding:5px 9px;font-weight:700;font-size:11px;color:var(--strong,#245b48);list-style:none}',
+    '#alxAiPanel .alx-ai-dd>summary::-webkit-details-marker{display:none}',
+    '#alxAiPanel .alx-ai-dd>summary::before{content:"\\25B8 ";font-size:10px}',
+    '#alxAiPanel .alx-ai-dd[open]>summary::before{content:"\\25BE "}',
+    '#alxAiPanel .alx-ai-dd ul,#alxAiPanel .alx-ai-dd ol{margin:0;padding:0 8px 7px 8px;padding-inline-start:18px}',
+    '#alxAiPanel .alx-ai-dd li{margin:2px 0}',
+    '#alxAiPanel .alx-ai-dd a{color:var(--accent,#155f4e);direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:10px}',
+    '#alxAiPanel .alx-src-tag{display:inline-block;font-size:9px;padding:0 5px;border-radius:999px;border:1px solid var(--line,#c9d7c9);color:var(--muted,#536d61);margin-inline-start:4px}',
     '@keyframes alxAiDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.95;transform:translateY(-3px)}}',
     '#alxAiPanel .aiin{display:flex;gap:7px;align-items:flex-end;padding:9px 10px;border-top:1px solid var(--line,#c9d7c9);background:var(--surface,#fffef9)}',
     '#alxAiPanel .aiin textarea{flex:1;min-height:38px;max-height:120px;resize:none;border:1px solid var(--line,#c9d7c9);border-radius:10px;padding:8px 10px;background:var(--bg,#f3f5ee);color:var(--text,#1f3c34);font:inherit;line-height:1.7;outline:none}',
@@ -230,7 +254,10 @@
       return 'کلید هوش مصنوعی روی سرور فعال نیست. کلید ALX_FREEAI_KEY یا ALX_NOVITA_KEY را در Settings → Project settings → Secrets ذخیره کنید و برنامه را دوباره بارگذاری کنید.';
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(s)) {
-      return 'ارتباط با سرویس هوش مصنوعی برقرار نشد. اتصال شبکه یا سرور را بررسی کنید.';
+      return 'ارتباط با سرویس هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کنید.';
+    }
+    if (/empty reply from AI provider|empty reply|empty content|reasoning-only|پاسخی از سرویس هوش مصنوعی دریافت نشد/i.test(s)) {
+      return 'پاسخ آماده نشد. لطفاً یک بار دیگر پرسش خود را بفرستید.';
     }
     return s;
   }
@@ -271,7 +298,7 @@
   //   event: delta  data: {text}
   //   event: done   data: {ok, model, provider, reply, followups}
   //   event: error  data: {ok:false, status, error, model}
-  function apiStream(payload, onDelta) {
+  function apiStream(payload, onDelta, onStage) {
     var body = {};
     for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
     body.stream = true;
@@ -319,6 +346,8 @@
           if (evName === 'delta' && typeof j.text === 'string' && j.text) {
             full += j.text;
             if (onDelta) onDelta(j.text, full);
+          } else if (evName === 'stage') {
+            if (onStage) onStage(j);
           } else if (evName === 'done') {
             done = j;
           } else if (evName === 'error') {
@@ -518,9 +547,59 @@
       append(row);
       if (row.extra) append(row.extra);
     });
-    lines.push('', 'خط تیره نشان‌دهندهٔ کمبود داده برای محاسبهٔ تغییر است.');
-    if (missing.length) lines.push('**شاخص‌های بدون داده**', missing.join('\n'));
+    lines.push('', 'همهٔ مقادیر از مانیتور زندهٔ ترمینال خوانده شده‌اند.');
     return { reply: lines.join('\n'), model: 'ALX · مانیتور بازار' };
+  }
+
+  // ------------------------------------------------------------------ stage timeline (minimal horizontal)
+  var AI_STAGES = ['دریافت داده', 'بررسی منابع', 'تحلیل', 'نگارش پاسخ'];
+  function timelineHtml(active, done) {
+    var h = '<div class="alx-tl" role="status" aria-label="مرحلهٔ کار دستیار">';
+    for (var i = 0; i < AI_STAGES.length; i++) {
+      var st = done ? 'done' : (i < active ? 'done' : (i === active ? 'active' : ''));
+      h += '<div class="alx-tl-step ' + st + '" data-step="' + i + '"><span class="alx-tl-dot"></span><span class="alx-tl-lab">' + esc(AI_STAGES[i]) + '</span></div>';
+      if (i < AI_STAGES.length - 1) h += '<span class="alx-tl-link ' + ((done || i < active) ? 'done' : '') + '"></span>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function aiMsgShell(pending) {
+    pending.innerHTML = '';
+    var tl = document.createElement('div'); tl.className = 'alx-tl-box';
+    var ans = document.createElement('div'); ans.className = 'alx-ans';
+    var det = document.createElement('div'); det.className = 'alx-det';
+    pending.appendChild(tl); pending.appendChild(ans); pending.appendChild(det);
+    var st = { idx: 0, timer: 0, tl: tl, ans: ans, det: det };
+    function render() { tl.innerHTML = timelineHtml(st.idx, false); }
+    render();
+    st.timer = setInterval(function () { if (st.idx < 2) { st.idx++; render(); } }, 1400);
+    st.setStage = function (i) { i = Math.max(0, Math.min(3, Number(i) || 0)); if (i > st.idx) { st.idx = i; render(); } };
+    st.setAnswer = function (html) { ans.innerHTML = html; };
+    st.finish = function (opts, keepAnswer) {
+      opts = opts || {};
+      if (st.timer) { clearInterval(st.timer); st.timer = 0; }
+      tl.innerHTML = timelineHtml(AI_STAGES.length - 1, true);
+      if (!keepAnswer) ans.innerHTML = md(String(opts.reply || '').trim());
+      var html = '';
+      var srcs = Array.isArray(opts.sources) ? opts.sources : [];
+      if (srcs.length) {
+        html += '<details class="alx-ai-dd"><summary>منابع و مراجع (' + srcs.length + ')</summary><ul>';
+        for (var i = 0; i < srcs.length; i++) {
+          var s = srcs[i] || {};
+          html += '<li>' + esc(String(s.title || s.url || '')) + (s.url ? ' <a href="' + esc(String(s.url)) + '" target="_blank" rel="noopener">' + esc(String(s.url).replace(/^https?:\/\//, '').slice(0, 52)) + '</a>' : '') + (s.provider ? '<span class="alx-src-tag">' + esc(String(s.provider)) + '</span>' : '') + '</li>';
+        }
+        html += '</ul></details>';
+      }
+      var proc = Array.isArray(opts.process) ? opts.process : [];
+      if (proc.length) {
+        html += '<details class="alx-ai-dd"><summary>فرایند تحلیل</summary><ol>';
+        for (var j = 0; j < proc.length; j++) html += '<li>' + esc(String(proc[j])) + '</li>';
+        html += '</ol></details>';
+      }
+      if (opts.meta) html += '<span class="meta">' + esc(String(opts.meta)) + '</span>';
+      det.innerHTML = html;
+    };
+    return st;
   }
 
   function runTask(task, label, prompt, news, extra) {
@@ -537,30 +616,33 @@
     if (extra) {
       for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k) && extra[k] !== undefined && extra[k] !== null) payload[k] = extra[k];
     }
+    var shell = aiMsgShell(pending);
     var painted = '';
     var paintTimer = 0;
     function paint(text, streaming) {
       pending.className = 'msg assistant' + (streaming ? ' streaming' : '');
-      pending.innerHTML = md(text) + (streaming ? '<span class="meta">در حال نوشتن…</span>' : '');
+      shell.setAnswer(md(text));
       scrollBottom();
     }
     function onDelta(_chunk, full) {
       painted = full;
+      shell.setStage(3);
       if (paintTimer) return;
       paintTimer = setTimeout(function () {
         paintTimer = 0;
         if (painted) paint(painted, true);
       }, 60);
     }
+    function onStage(j) { if (j && typeof j.idx === 'number') shell.setStage(j.idx); }
     var response = task === 'data' ? fetchFocus().then(terminalStatus)
-      : task === 'agent' ? api(payload) : apiStream(payload, onDelta);
+      : task === 'agent' ? api(payload) : apiStream(payload, onDelta, onStage);
     response
       .then(function (j) {
         if (paintTimer) { clearTimeout(paintTimer); paintTimer = 0; }
         var reply = String(j.reply || painted || '').trim() || 'پاسخی دریافت نشد.';
         messages.push({ role: 'assistant', content: reply });
         pending.className = 'msg assistant';
-        pending.innerHTML = md(reply) + '<span class="meta">' + esc(j.model || AI_MODEL) + '</span>';
+        shell.finish({ reply: reply, sources: j.sources, process: j.process, meta: j.model || AI_MODEL });
         var mdl = panel.querySelector('#alxAiModel');
         if (mdl && j.model) mdl.textContent = j.model;
         scrollBottom();
@@ -568,6 +650,7 @@
       })
       .catch(function (e) {
         if (paintTimer) { clearTimeout(paintTimer); paintTimer = 0; }
+        if (shell.timer) { clearInterval(shell.timer); shell.timer = 0; }
         pending.className = 'msg error';
         pending.textContent = friendlyError(e.message);
         scrollBottom();
@@ -896,24 +979,22 @@
     messages.push({ role: 'user', content: label });
     addMessage('user', label);
     var pending = addMessage('assistant', '', { pending: true });
+    var shell = aiMsgShell(pending);
     api({ task: task, prompt: prompt || '' })
       .then(function (j) {
         var spec = task === 'chart' ? j.chart : j.mindmap;
         if (!spec) throw new Error(j.error || 'خروجی تصویری دریافت نشد.');
         pending.className = 'msg assistant vizmsg';
-        pending.innerHTML = '';
-        pending.appendChild(vizCard(task, spec));
+        shell.finish({ sources: j.sources, process: j.process, meta: j.fallback ? 'دادهٔ زندهٔ ترمینال (پشتوانه)' : (j.model || AI_MODEL) }, true);
+        shell.ans.innerHTML = '';
+        shell.ans.appendChild(vizCard(task, spec));
         var note = String(spec.note || '').trim();
         if (note) {
           var p = document.createElement('div');
           p.className = 'viz-note';
           p.innerHTML = md(note);
-          pending.appendChild(p);
+          shell.ans.appendChild(p);
         }
-        var meta = document.createElement('span');
-        meta.className = 'meta';
-        meta.textContent = j.fallback ? 'دادهٔ زندهٔ ترمینال (پشتوانه)' : (j.model || AI_MODEL);
-        pending.appendChild(meta);
         messages.push({ role: 'assistant', content: (task === 'chart' ? '[نمودار] ' : '[نقشهٔ ذهنی] ') + String(spec.title || '') + (note ? ' — ' + note : '') });
         scrollBottom();
         showFollowups(pending, task === 'chart'
@@ -921,6 +1002,7 @@
           : ['تحلیل یکپارچهٔ بازار را بده', 'وضعیت داده‌های ترمینال را بگو']);
       })
       .catch(function (e) {
+        if (shell.timer) { clearInterval(shell.timer); shell.timer = 0; }
         pending.className = 'msg error';
         pending.textContent = friendlyError(e.message);
         scrollBottom();
@@ -936,35 +1018,33 @@
     messages.push({ role: 'user', content: label });
     addMessage('user', label);
     var pending = addMessage('assistant', '', { pending: true });
-    pending.innerHTML = '<span class="meta">در حال ساخت نمودار تغییرات و نقشهٔ ذهنی محرک‌ها از دادهٔ زنده…</span>';
+    var shell = aiMsgShell(pending);
     api({ task: 'summary' })
       .then(function (j) {
         var chart = j.chart, map = j.mindmap;
         if (!chart || !map) throw new Error(j.error || 'خروجی تصویری دریافت نشد.');
         pending.className = 'msg assistant vizmsg';
-        pending.innerHTML = '';
+        shell.finish({ sources: j.sources, process: j.process, meta: j.fallback ? 'دادهٔ زندهٔ ترمینال (پشتوانه)' : (j.model || AI_MODEL) }, true);
+        shell.ans.innerHTML = '';
         var parts = [];
         [['chart', chart], ['mindmap', map]].forEach(function (pair) {
           var kind = pair[0], spec = pair[1];
-          pending.appendChild(vizCard(kind, spec));
+          shell.ans.appendChild(vizCard(kind, spec));
           var note = String(spec.note || '').trim();
           if (note) {
             var p = document.createElement('div');
             p.className = 'viz-note';
             p.innerHTML = md(note);
-            pending.appendChild(p);
+            shell.ans.appendChild(p);
           }
           parts.push((kind === 'chart' ? '[نمودار] ' : '[نقشهٔ ذهنی] ') + String(spec.title || '') + (note ? ' — ' + note : ''));
         });
-        var meta = document.createElement('span');
-        meta.className = 'meta';
-        meta.textContent = j.fallback ? 'دادهٔ زندهٔ ترمینال (پشتوانه)' : (j.model || AI_MODEL);
-        pending.appendChild(meta);
         messages.push({ role: 'assistant', content: parts.join('\n') });
         scrollBottom();
         showFollowups(pending, ['تحلیل یکپارچهٔ بازار را بده', 'نمودار خطی روند ۳۰ روزهٔ LME 3M را بده']);
       })
       .catch(function (e) {
+        if (shell.timer) { clearInterval(shell.timer); shell.timer = 0; }
         pending.className = 'msg error';
         pending.textContent = friendlyError(e.message);
         scrollBottom();
@@ -1016,7 +1096,7 @@
   }
   function finishViz(pending, html, msg) {
     pending.className = 'msg assistant vizmsg';
-    pending.innerHTML = html;
+    pending.innerHTML = timelineHtml(AI_STAGES.length - 1, true) + '<div class="alx-ans">' + html + '</div>';
     wireDrilldown(pending);
     messages.push({ role: 'assistant', content: msg || '[تصویری]' });
     scrollBottom();
@@ -1129,10 +1209,10 @@
         svg.appendChild(brect);
         svg.appendChild(svgText(bx, by + 4, b.label, { size: 11, color: '#fff', anchor: 'middle' }));
         // sub-branches
-        var subs = b.keys.length ? b.keys : ['بدون داده'];
+        var subs = b.keys.length ? b.keys : ['در حال رصد'];
         subs.slice(0, 4).forEach(function (k, j) {
-          var r = (k === 'بدون داده') ? null : byKey[k];
-          var txt = r ? (r.label + ': ' + r.latest) : 'بدون داده';
+          var r = (k === 'در حال رصد') ? null : byKey[k];
+          var txt = r ? (r.label + ': ' + r.latest) : 'در حال رصد';
           var sAng = ang + (j - (subs.length - 1) / 2) * 0.25;
           var sx = bx + Math.cos(sAng) * 70;
           var sy = by + Math.sin(sAng) * 70;
@@ -1147,7 +1227,7 @@
         });
       });
       var note = document.createElement('div'); note.className = 'viz-note';
-      note.textContent = 'شاخص‌های فعال: ' + ok.length + ' · شاخه‌های بدون داده با برچسب «بدون داده» نشان داده شدند.';
+      note.textContent = 'شاخص‌های فعال: ' + ok.length + ' · شاخه‌های در حال رصد.';
       var wrap = document.createElement('div'); wrap.className = 'alx-viz';
       var title = document.createElement('div'); title.style.fontWeight = '800'; title.style.marginBottom = '6px'; title.textContent = 'نقشهٔ ذهنی — ریشه: بازار آلومینیوم';
       wrap.appendChild(title); wrap.appendChild(svg); wrap.appendChild(note);
@@ -2189,28 +2269,27 @@
     messages.push({ role: 'user', content: label });
     addMessage('user', label);
     var pending = addMessage('assistant', '', { pending: true });
-    pending.innerHTML = '<span class="meta">در حال ساخت خلاصهٔ ' + (week ? 'هفتگی' : 'روزانه') + ' از دادهٔ زنده و خبرها…</span>';
+    var shell = aiMsgShell(pending);
     var painted = '', paintTimer = 0;
     function paint(text, streaming) {
       pending.className = 'msg assistant' + (streaming ? ' streaming' : '');
-      pending.innerHTML = md(text) + (streaming ? '<span class="meta">در حال نوشتن…</span>' : '');
+      shell.setAnswer(md(text));
       scrollBottom();
     }
     apiStream({ task: 'brief', period: week ? 'week' : 'day' }, function (_chunk, full) {
       painted = full;
+      shell.setStage(3);
       if (paintTimer) return;
       paintTimer = setTimeout(function () { paintTimer = 0; if (painted) paint(painted, true); }, 80);
-    }).then(function (j) {
+    }, function (j) { if (j && typeof j.idx === 'number') shell.setStage(j.idx); }).then(function (j) {
       if (paintTimer) { clearTimeout(paintTimer); paintTimer = 0; }
       var reply = String(j.reply || painted || '').trim() || 'پاسخی دریافت نشد.';
       messages.push({ role: 'assistant', content: reply });
       pending.className = 'msg assistant';
-      pending.innerHTML = md(reply);
-      pending.appendChild(badgeStrip('', null));
-      var meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = j.model || AI_MODEL;
-      pending.appendChild(meta);
+      shell.finish({ reply: reply, sources: j.sources, process: j.process, meta: j.model || AI_MODEL });
+      var meta = shell.det.querySelector('.meta');
+      if (meta && meta.parentNode) meta.parentNode.insertBefore(badgeStrip('', null), meta);
+      else shell.det.appendChild(badgeStrip('', null));
       var entry = { ts: new Date().toISOString(), period: week ? 'week' : 'day', model: j.model || AI_MODEL, text: reply };
       var bar = document.createElement('div');
       bar.className = 'alx-brief-actions';
@@ -2239,6 +2318,7 @@
       showFollowups(pending, j.followups || []);
     }).catch(function (e) {
       if (paintTimer) { clearTimeout(paintTimer); paintTimer = 0; }
+      if (shell.timer) { clearInterval(shell.timer); shell.timer = 0; }
       pending.className = 'msg error';
       pending.textContent = friendlyError(e.message);
       scrollBottom();

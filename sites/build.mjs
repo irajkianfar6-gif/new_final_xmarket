@@ -123,14 +123,14 @@ const FOCUS_CSS = `<style id="alx-focus-css">
 #alxBig .lg small{display:block;color:#9aa0aa;font-size:10.5px;margin-top:3px;line-height:1.6}
 #alxBig .note{color:#9aa0aa;font-size:10.5px;margin-top:8px;line-height:1.8}
 #alxBig .up{color:#2ecc8f}#alxBig .dn{color:#ff6b5e}
-@media(max-width:820px){#alxF th.c7,#alxF th.c30,#alxF td.s7,#alxF td.s30{display:none}#alxBig .bx{padding:10px}#alxBig .bh small{font-size:10px}}
+@media(max-width:820px){#alxBig .bx{padding:10px}#alxBig .bh small{font-size:10px}}
 </style>`;
 
 const FOCUS_HTML = `${FOCUS_CSS}
 <div id="alxF">
   <div class="fh">
     <div><b>TERMINAL ⟩ مانیتور کامل شاخص‌ها</b><small id="alxFs">همهٔ شاخص‌های متصل کاتالوگ · تغییر روزانه، ۷ روزه و ۳۰ روزه · SMM</small></div>
-    <div class="fa"><label><input type="checkbox" id="alxAll"> نمایش همهٔ پنل‌ها</label><span id="alxUpd">—</span><button id="alxR" type="button">به‌روزرسانی</button></div>
+    <div class="fa"><label><input type="checkbox" id="alxAll" checked> نمایش همهٔ پنل‌ها</label><span id="alxUpd">—</span><button id="alxR" type="button">به‌روزرسانی</button></div>
   </div>
   <div class="rank" id="alxRank"></div>
   <div class="tw"><table><thead><tr><th>شاخص</th><th>آخرین مقدار</th><th class="c1">روزانه</th><th class="c7">۷ روزه</th><th class="c30">۳۰ روزه</th><th class="c7">روند ۷ روز</th><th class="c30">روند ۳۰ روز</th></tr></thead><tbody id="alxTb"><tr><td colspan="7" class="fl">در حال دریافت…</td></tr></tbody></table></div>
@@ -383,7 +383,7 @@ const FOCUS_JS = `
   }
   function alxStart() {
     const all = document.getElementById('alxAll');
-    if (all) { all.checked = false; all.addEventListener('change', () => alxPanels(all.checked)); }
+    if (all) all.addEventListener('change', () => alxPanels(all.checked));
     const btn = document.getElementById('alxR');
     if (btn) btn.addEventListener('click', () => { void alxPull(); });
     const tb = document.getElementById('alxTb');
@@ -401,7 +401,6 @@ const FOCUS_JS = `
       const cs = document.getElementById('alxCmp');
       if (cs) cs.addEventListener('change', () => { if (ALXF.sel) { ALXF.sel.cmp = cs.value; alxBigRender(); } });
     }
-    alxPanels(false);
     void alxPull();
     ALXF.timer = setInterval(() => { void alxPull(); }, 30000);
   }

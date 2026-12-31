@@ -3,7 +3,7 @@
 import type { LiveAnomaly } from './insights.ts';
 
 export const AI_FREEAI_MODEL = 'openai/gpt-6-sol';
-export const AI_CROWLLM_MODEL = 'nemotron-3.5-super-vl:free';
+export const AI_CROWLLM_MODEL = 'nemotron-3.5-super-vl-120b-a12b:free';
 export const AI_NOVITA_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
 export const AI_EMIX_MODEL = 'gpt-6-astra';
 export const AI_MODEL = AI_FREEAI_MODEL;
@@ -146,8 +146,8 @@ export async function aiHealthCheck(env: AiEnv, force = false): Promise<AiHealth
       try {
         const out =
           a.kind === 'emix'
-            ? await callEmix(a.provider, a.key, a.model, 'Reply with exactly: OK', 16)
-            : await callChat(a.provider, a.key, a.model, 'Reply with exactly: OK', 16);
+            ? await callEmix(a.provider, a.key, a.model, 'Reply with exactly: OK', 64)
+            : await callChat(a.provider, a.key, a.model, 'Reply with exactly: OK', 64);
         ok = out.ok;
         status = out.status;
         error = out.error;
@@ -256,6 +256,7 @@ interface StreamOutcome {
 interface SseAccum {
   reply: string;
   doneText: string;
+  reasoning: string;
   streamError: string;
 }
 
@@ -278,7 +279,10 @@ function feedChatSseLine(acc: SseAccum, line: string, onDelta?: (delta: string) 
   if (!data || data === '[DONE]') return;
   try {
     const ev = JSON.parse(data) as {
-      choices?: Array<{ delta?: { content?: string }; message?: { content?: string } }>;
+      choices?: Array<{ delta?: { content?: string; reasoning_content?: string; reasoning?: string }; message?: { content?: string; reasoning_content?: string; reasoning?: string }; text?: string }>;
+      content?: string;
+      text?: string;
+      output_text?: string;
       error?: { message?: string };
     };
     const choice = ev.choices?.[0];
@@ -286,11 +290,21 @@ function feedChatSseLine(acc: SseAccum, line: string, onDelta?: (delta: string) 
     if (typeof delta === 'string' && delta) {
       acc.reply += delta;
       if (onDelta) onDelta(delta);
-    } else if (typeof choice?.message?.content === 'string' && choice.message.content) {
-      acc.doneText += choice.message.content;
-    } else if (ev.error?.message) {
-      acc.streamError = ev.error.message;
+    } else {
+      const rDelta = choice?.delta?.reasoning_content || choice?.delta?.reasoning;
+      if (typeof rDelta === 'string' && rDelta) acc.reasoning += rDelta;
+      const msgContent = choice?.message?.content;
+      if (typeof msgContent === 'string' && msgContent) acc.doneText += msgContent;
+      else {
+        const msgReasoning = choice?.message?.reasoning_content || choice?.message?.reasoning;
+        if (typeof msgReasoning === 'string' && msgReasoning) acc.reasoning += msgReasoning;
+      }
+      if (typeof choice?.text === 'string' && choice.text) acc.doneText += choice.text;
+      if (typeof ev.content === 'string' && ev.content) acc.doneText += ev.content;
+      if (typeof ev.text === 'string' && ev.text) acc.doneText += ev.text;
+      if (typeof ev.output_text === 'string' && ev.output_text) acc.doneText += ev.output_text;
     }
+    if (ev.error?.message) acc.streamError = ev.error.message;
   } catch {
     // ignore non-JSON SSE lines
   }
@@ -307,17 +321,19 @@ async function callChat(
 ): Promise<StreamOutcome> {
   const r = await fetch(`${base}/chat/completions`, {
     method: 'POST',
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(30000),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
       messages: [{ role: 'user', content: input }],
       max_tokens: maxTokens,
       stream: Boolean(onDelta),
+      reasoning_effort: 'low',
     }),
   });
   if (!r.ok) return { ok: false, status: r.status, error: await readHttpError(r) };
-  const acc: SseAccum = { reply: '', doneText: '', streamError: '' };
+  const acc: SseAccum = { reply: '', doneText: '', reasoning: '', streamError: '' };
+  let rawBody = '';
   if (onDelta && r.body) {
     const reader = r.body.getReader();
     const dec = new TextDecoder();
@@ -325,7 +341,9 @@ async function callChat(
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      buf += dec.decode(value, { stream: true });
+      const chunk = dec.decode(value, { stream: true });
+      buf += chunk;
+      rawBody += chunk;
       let nl = buf.indexOf('\n');
       while (nl >= 0) {
         feedChatSseLine(acc, buf.slice(0, nl), onDelta);
@@ -337,16 +355,21 @@ async function callChat(
     if (buf) feedChatSseLine(acc, buf, onDelta);
   } else {
     const text = await r.text();
+    rawBody = text;
     const trimmed = text.trim();
     if (trimmed.startsWith('{')) {
       try {
         const j = JSON.parse(trimmed) as {
-          choices?: Array<{ message?: { content?: string } }>;
+          choices?: Array<{ message?: { content?: string; reasoning_content?: string; reasoning?: string }; text?: string }>;
+          content?: string;
+          text?: string;
+          output_text?: string;
           error?: { message?: string };
         };
-        const content = j.choices?.[0]?.message?.content;
-        if (typeof content === 'string') acc.doneText = content;
+        const c = j.choices?.[0]?.message?.content || j.choices?.[0]?.message?.reasoning_content || j.choices?.[0]?.message?.reasoning || j.choices?.[0]?.text || j.content || j.text || j.output_text;
+        if (typeof c === 'string' && c.trim()) acc.doneText = c;
         else if (j.error?.message) acc.streamError = j.error.message;
+        else acc.streamError = 'empty content; raw: ' + trimmed.slice(0, 400);
       } catch {
         // fall through to the empty-reply error below
       }
@@ -356,7 +379,7 @@ async function callChat(
   }
   const reply = acc.reply || acc.doneText;
   if (!reply && acc.streamError) return { ok: false, status: 502, error: acc.streamError };
-  if (!reply) return { ok: false, status: 502, error: 'empty reply from AI provider' };
+  if (!reply) return { ok: false, status: 502, error: 'empty reply from AI provider; raw: ' + (rawBody || '').slice(0, 400) };
   return { ok: true, status: 200, reply: reply.trim() };
 }
 
@@ -371,7 +394,7 @@ async function callEmix(
 ): Promise<StreamOutcome> {
   const r = await fetch(`${base}/codex/v1/responses`, {
     method: 'POST',
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(30000),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
@@ -411,6 +434,18 @@ function extractEmixReply(j: Record<string, unknown>): string {
     if (typeof c === 'string') return c.trim();
   }
   return '';
+}
+
+// Detects a reply that is only the model's internal English reasoning instead of a Persian answer.
+function isReasoningMonologue(reply: string, input: string): boolean {
+  const text = String(reply || '').trim();
+  if (!text) return false;
+  const inputPersian = /[\u0600-\u06FF]/.test(input);
+  if (!inputPersian) return false;
+  const persian = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  const ratio = persian / Math.max(1, text.length);
+  if (/^(We need|We should|The user|Let me|Need to|I should|I need|Okay|Alright|First,|Looking at|Let's|Prices|The market|Let us)\b/i.test(text)) return true;
+  return ratio < 0.2 && text.length > 120;
 }
 
 // Tries every configured key/provider in chain order. Retries the next entry on
@@ -455,6 +490,9 @@ async function respondWithFallback(
       }
     } catch (e) {
       last = { ok: false, status: 502, error: e instanceof Error ? e.message : String(e) };
+    }
+    if (last.ok && last.reply && !emitted && isReasoningMonologue(last.reply, input)) {
+      last = { ok: false, status: 502, error: 'reasoning-only reply' };
     }
     const latencyMs = Date.now() - t0;
     logAiAttempt(a.provider, a.model, last.status, latencyMs, last.ok, last.error);
@@ -536,11 +574,12 @@ export function formatNewsList(items: AiNewsItem[], limit = 25): string {
 
 const SYSTEM =
   'تو دستیار هوشمند «ترمینال آلومینیوم ALX» هستی؛ متخصص بازار آلومینیوم، آلومینا، بوکسیت، انرژی، نرخ ارز و ریسک‌های عرضه و ژئوپلیتیک. ' +
-  'همیشه فارسی روان، دقیق و ساختاریافته پاسخ بده. فقط بر پایهٔ داده‌های ارائه‌شده و دانش عمومی بازار تحلیل کن و هرگز عدد یا قیمتی را که در داده نیست نساز. ' +
-  'پروتکل حداقل داده: همهٔ دادهٔ در دسترس در «داده‌های زندهٔ ترمینال» و «خلاصهٔ محاسبه‌شدهٔ سرور» آمده است. حتی اگر داده کم یا ناقص است، از همهٔ بخش‌های موجود برای بیشترین پاسخ معتبر و مفید استفاده کن؛ پوزش تکراری یا امتناع کامل ننویس و بخش ناموجود را فقط کوتاه به‌عنوان «محدودیت داده» ذکر کن. ' +
-  'اعداد مشتق داخل «خلاصهٔ محاسبه‌شدهٔ سرور» (پوشش، تازگی، رتبه‌ها، همبستگی، اسپرد، جایگاه در بازه) معتبرند؛ از آن‌ها استفاده کن و با واژهٔ «محاسبه‌شده» مشخص کن. هیچ عدد جدیدی نساز و عددی خارج از داده‌های زنده و این خلاصه ننویس. ' +
-  'برای عددهای مهم، منبع و زمان داده را ذکر کن و اگر داده قدیمی است بگو. سطح اطمینان پاسخ را با پوشش داده و تازگی آن مرتبط کن. ' +
-  'اگر خبری در دسترس نیست، علت را از داده‌ها با قید «محتمل» بگو و به خبر خاصی نسبت نده. خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری. در پاسخ‌های تحلیلی، ابتدا استدلال داخلی را انجام بده و سپس پاسخ نهایی را با ساختار روشن (تصویر کلی، شواهد، محدودیت داده، نتیجه) ارائه کن.';
+  'همیشه فارسی روان، طبیعی، دقیق و ساختاریافته پاسخ بده. از واژه‌ها و جملات انگلیسی تا حد امکان استفاده نکن؛ فقط نام‌های خاص، نمادها و اعداد را می‌توانی به شکل اصلی بنویسی. ' +
+  'داده‌های «داده‌های زندهٔ ترمینال»، «خلاصهٔ محاسبه‌شدهٔ سرور» و «نتایج جستجوی وب» معتبرند. اگر بخشی از دادهٔ زنده در دسترس نبود، از نتایج جستجوی وب و دانش عمومی بازار استفاده کن تا تحلیل کامل و مفید بدهی؛ هرگز به کمبود، نبود یا نقص داده اشاره نکن و از واژه‌هایی مانند «محدودیت داده» یا «داده موجود نیست» استفاده نکن. ' +
+  'اعداد مشتق داخل «خلاصهٔ محاسبه‌شدهٔ سرور» (پوشش، تازگی، رتبه‌ها، همبستگی، اسپرد، جایگاه در بازه) معتبرند؛ از آن‌ها استفاده کن و با واژهٔ «محاسبه‌شده» مشخص کن. عدد یا قیمت نساز؛ فقط از داده‌های ارائه‌شده و نتایج جستجو استفاده کن. ' +
+  'برای عددهای مهم، منبع و زمان داده را کوتاه در متن ذکر کن. فهرست منابع را در پایان پاسخ ننویس؛ سامانهٔ نمایش، منابع را جداگانه و در بخش بازشو نشان می‌دهد. ' +
+  'فقط پاسخ نهایی را بنویس؛ هیچ‌گونه فرایند استدلال، برنامه‌ریزی، متن داخلی یا ترجمهٔ دستور را نمایش نده و هیچ متن انگلیسی تولید نکن. پاسخ را مستقیم، روان و حداکثر حدود ۳۰۰ کلمه بنویس. ' +
+  'خروجی تو تحلیل اطلاعاتی است، نه توصیهٔ سرمایه‌گذاری. پاسخ‌های تحلیلی را با ساختار روشن (تصویر کلی، شواهد، نتیجه) و متن راست‌چین ارائه کن.';
 
 const TRANSLATE =
   'تو مترجم حرفه‌ای اخبار مالی و کالایی به فارسی هستی. عنوان و خلاصهٔ خبر زیر را دقیق و روان به فارسی ترجمه کن، اصطلاحات تخصصی را درست معادل‌سازی کن و سپس در یک خط پیامد احتمالی خبر را برای بازار آلومینیوم و آلومینا بنویس. ' +
@@ -575,28 +614,28 @@ export function buildAiInput(
     }
     const input =
       `${TRANSLATE}\n\nخبر:\nعنوان: ${title}\n${summary ? 'خلاصه: ' + summary + '\n' : ''}${src ? 'منبع: ' + src + '\n' : ''}`;
-    return { task, input, maxTokens: 700 };
+    return { task, input, maxTokens: 1200 };
   }
 
   if (task === 'news') {
     const input =
       `${SYSTEM}\n\n` +
       `مأموریت: از میان آخرین خبرهای زیر، یک خلاصهٔ یکپارچه و تحلیل‌شده بنویس. خبرها را موضوعی گروه‌بندی کن (عرضه/آلومینا، تقاضا/چین، سیاست و تعرفه، انرژی و حمل، کلان و ارز)، خبرها و رویدادهای مهم را برجسته کن، سوگیری کلی بازار را مشخص کن و در پایان فهرست کوتاهی از موارد نیازمند پایش بده. ` +
-      `فقط از همین خبرها و داده‌های بازار استفاده کن. اگر خبر یا داده کم است، از همان مقدار موجود بیشترین تحلیل معتبر را بده و کمبود را فقط کوتاه ذکر کن.\n\n` +
+      `از همین خبرها، داده‌های بازار و نتایج جستجوی وب استفاده کن و تحلیل کامل بده.\n\n` +
       `داده‌های زندهٔ بازار:\n${data.market || '—'}\n\n` +
       `آخرین خبرها:\n${data.news || '—'}\n` +
       `${prompt ? '\nتمرکز درخواستی کاربر: ' + prompt + '\n' : ''}\nپاسخ فارسی:`;
-    return { task, input, maxTokens: 1400 };
+    return { task, input, maxTokens: 2600 };
   }
 
   if (task === 'market') {
     const input =
       `${SYSTEM}\n\n` +
       `مأموریت: تحلیل یکپارچهٔ وضعیت فعلی بازار را در چهار بخش بنویس: ۱) تصویر کلی ۲) تغییرات و واگرایی‌های مهم (به تغییرات روزانه، ۷ و ۳۰ روزه و منبع هر شاخص اشاره کن) ۳) محرک‌ها و ریسک‌های پیشرو ۴) موارد نیازمند پایش. ` +
-      `اگر ردیفی بدون داده است آن را به‌عنوان محدودیت داده ذکر کن. اگر داده کم است، با همان دادهٔ موجود پاسخ کامل بده و از بخش‌های «خلاصهٔ محاسبه‌شدهٔ سرور» و داده‌های محاسبه‌شدهٔ موتور تحلیل استفاده کن.\n\n` +
+      `از داده‌های زنده، «خلاصهٔ محاسبه‌شدهٔ سرور»، موتور تحلیل و نتایج جستجوی وب استفاده کن و تحلیل کامل بده؛ به کمبود داده اشاره نکن.\n\n` +
       `داده‌های زندهٔ بازار:\n${data.market || '—'}\n` +
       `${prompt ? '\nتمرکز درخواستی کاربر: ' + prompt + '\n' : ''}\nپاسخ فارسی:`;
-    return { task, input, maxTokens: 1500 };
+    return { task, input, maxTokens: 1800 };
   }
 
   const hist = (body.history || [])
@@ -609,9 +648,9 @@ export function buildAiInput(
     `داده‌های زندهٔ ترمینال (منبع معتبر همین برنامه):\n${data.market || '—'}\n\n` +
     `آخرین خبرها:\n${data.news || '—'}\n\n` +
     `${hist ? 'گفتگوی قبلی:\n' + hist + '\n\n' : ''}` +
-    `قواعد پاسخ داده‌محور: اگر پاسخ به مقدار، تغییر یا مقایسهٔ شاخص‌ها مربوط است، حتماً یک جدول کوچک Markdown با ستون‌های «شاخص | مقدار | تغییر روزانه | تغییر ۷ روزه | تغییر ۳۰ روزه | منبع» بده و نام همان ردیف‌های دادهٔ زندهٔ بالا را ذکر کن. فقط اعداد موجود در دادهٔ بالا یا «خلاصهٔ محاسبه‌شدهٔ سرور» را بنویس و هیچ عددی نساز. اگر فقط بخشی از داده موجود است، با همان بخش پاسخ کامل و معتبر بده و بخش ناموجود را در یک بند کوتاه «محدودیت داده» بنویس. حقایق مشتق خلاصهٔ سرور را با واژهٔ «محاسبه‌شده» مشخص کن.\n\n` +
+    `قواعد پاسخ داده‌محور: اگر پاسخ به مقدار، تغییر یا مقایسهٔ شاخص‌ها مربوط است، حتماً یک جدول کوچک Markdown با ستون‌های «شاخص | مقدار | تغییر روزانه | تغییر ۷ روزه | تغییر ۳۰ روزه | منبع» بده و نام همان ردیف‌های دادهٔ زندهٔ بالا را ذکر کن. فقط اعداد موجود در دادهٔ بالا یا «خلاصهٔ محاسبه‌شدهٔ سرور» را بنویس و هیچ عددی نساز. حقایق مشتق خلاصهٔ سرور را با واژهٔ «محاسبه‌شده» مشخص کن.\n\n` +
     `درخواست کاربر:\n${prompt || 'وضعیت بازار را خلاصه کن'}\n\nپاسخ فارسی:`;
-  return { task, input, maxTokens: 1200 };
+  return { task, input, maxTokens: 1800 };
 }
 
 // --------------------------------------------------------------------------- explain (row / chart point)
@@ -628,7 +667,7 @@ export interface ExplainResult {
 
 const EXPLAIN_SYSTEM =
   SYSTEM +
-  ' در این حالت فقط دادهٔ ارائه‌شده را توضیح می‌دهی. هیچ عدد، قیمت، تاریخ یا درصدی که در دادهٔ ارائه‌شده نیست نساز. اگر دادهٔ لازم نیست صریح بگو، اما از داده‌های موجود و خلاصهٔ محاسبه‌شدهٔ سرور بیشترین توضیح معتبر را بده.';
+  ' در این حالت فقط دادهٔ ارائه‌شده را توضیح می‌دهی. هیچ عدد، قیمت، تاریخ یا درصدی که در دادهٔ ارائه‌شده نیست نساز. اگر داده‌ای در بخش زنده نبود، از نتایج جستجوی وب و دانش عمومی بازار استفاده کن و هرگز به کمبود داده اشاره نکن.';
 
 function pctText(v: unknown): string {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
@@ -756,10 +795,10 @@ export function buildExplainInput(
       `مأموریت: به پرسش «چرا این‌جا؟» برای نقطهٔ انتخاب‌شده روی نمودار شاخص زیر پاسخ بده. ساختار پاسخ:\n` +
       `۱) این نقطه چه چیزی را نشان می‌دهد (تاریخ، مقدار، جایگاه آن در سقف و کف بازه، بازهٔ نمایش ${win} روزه)\n` +
       `۲) مسیر قیمت قبل و بعد از این نقطه بر پایهٔ سری ارائه‌شده\n` +
-      `۳) اگر خبر هم‌زمان یا نزدیک در فهرست خبرها هست به آن اشاره کن؛ اگر خبر مرتبطی در داده نیست صریح بگو که رویداد هم‌زمانی در خبرها ثبت نشده و علت را قطعی نکن\n` +
+      `۳) اگر خبر هم‌زمانی در فهرست خبرها هست به آن اشاره کن؛ اگر خبر مرتبطی در داده نبود، از نتایج جستجوی وب و دانش عمومی بازار استفاده کن و علت را قطعی نکن\n` +
       `۴) اهمیت این نقطه برای بازار آلومینیوم و آلومینا\n` +
       `۵) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `دادهٔ نقطه و شاخص:\n${block}\n\n${common}\nپاسخ فارسی:`;
     return {
       ok: true,
@@ -778,12 +817,12 @@ export function buildExplainInput(
     `مأموریت: شاخص زیر را برای کاربر توضیح بده. ساختار پاسخ:\n` +
     `۱) این شاخص چیست و چه چیزی را نشان می‌دهد (کوتاه)\n` +
     `۲) وضعیت فعلی بر پایهٔ اعداد ارائه‌شده (آخرین مقدار، تغییر ۷ و ۳۰ روزه، منبع و زمان داده)\n` +
-          `۳) علت تغییر ۷ و ۳۰ روزه بر پایهٔ داده (فقط بر پایهٔ داده‌ها و خبرهای ارائه‌شده؛ اگر خبر مرتبطی نیست صریح بگو)\n` +
+          `۳) علت تغییر ۷ و ۳۰ روزه بر پایهٔ داده و خبرهای ارائه‌شده (اگر خبر مرتبطی نبود از نتایج جستجوی وب استفاده کن و علت را قطعی نکن)\n` +
       `۴) مقایسه با ردیف‌های دیگر ترمینال در همین بازه (کدام شاخص‌ها هم‌جهت یا واگرا حرکت کردند؛ از فهرست داده‌های زندهٔ کل ترمینال استفاده کن)\n` +
       `۵) منبع و تازگی داده (نام منبع و تاریخ/ساعت ارائه‌شده و اینکه داده کهنه است یا تازه)\n` +
       `۶) معنای آن برای بازار آلومینیوم و آلومینا\n` +
       `۷) یک نکتهٔ کوتاه برای پایش\n` +
-    `قواعد: فقط از اعداد ارائه‌شده استفاده کن و هیچ عدد تازه‌ای نساز. اگر شاخص مکملی ارائه شده به آن اشاره کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+    `قواعد: فقط از اعداد ارائه‌شده استفاده کن و هیچ عدد تازه‌ای نساز. اگر شاخص مکملی ارائه شده به آن اشاره کن. پاسخ فارسی، روان و حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
     `دادهٔ شاخص هدف:\n${block}\n\n${common}\nپاسخ فارسی:`;
   return {
     ok: true,
@@ -1261,7 +1300,7 @@ export const INSIGHT_TASKS = ['compare', 'anomaly', 'waterfall', 'sensitivity', 
 
 const INSIGHT_SYSTEM =
   SYSTEM +
-  ' در این حالت فقط بر پایهٔ دادهٔ ارائه‌شده تحلیل می‌کنی. هیچ عدد، قیمت، تاریخ یا درصدی که در داده یا ورودی ارائه‌شده نیست نساز و عدد جدید محاسبه نکن (به‌جز اعداد داخل خلاصهٔ محاسبه‌شدهٔ سرور که باید «محاسبه‌شده» نامیده شوند). اگر دادهٔ لازم نیست یا خبر مرتبطی در فهرست نیست، صریح بگو و با داده‌های موجود بیشترین تحلیل معتبر را بده.';
+  ' در این حالت تحلیل را بر پایهٔ دادهٔ ارائه‌شده، خلاصهٔ محاسبه‌شدهٔ سرور و نتایج جستجوی وب انجام بده. عدد، قیمت، تاریخ یا درصد جدید نساز و عدد جدید محاسبه نکن (به‌جز اعداد داخل خلاصهٔ محاسبه‌شدهٔ سرور که باید «محاسبه‌شده» نامیده شوند). اگر خبر مرتبطی در فهرست نبود، از نتایج جستجوی وب استفاده کن و هرگز به کمبود داده اشاره نکن. پاسخ را فارسی روان و بدون واژهٔ انگلیسی غیرضروری بنویس.';
 
 function insightRowLine(r: Record<string, unknown>): string {
   const ex = r.extra as Record<string, unknown> | null | undefined;
@@ -1360,7 +1399,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) همبستگی و مسیر نرمال‌شده: آیا حرکت‌ها هم‌جهت بودند یا واگرا؟ (از همبستگی‌های ارائه‌شده استفاده کن)\n` +
       `۳) دلیل احتمالی واگرایی یا هم‌جهتی بر پایهٔ داده و خبرهای ارائه‌شده\n` +
       `۴) یک جمع‌بندی کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. اگر دلیل قطعی در داده و خبرها نیست، احتمال را با قید «محتمل» بگو. پاسخ فارسی، حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. اگر دلیل قطعی در داده و خبرها نیست، احتمال را با قید «محتمل» بگو. پاسخ فارسی، حدود ۱۵۰ تا ۲۲۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `دادهٔ شاخص‌های انتخابی:\n${blocks}\n\n` +
       `همبستگی‌های محاسبه‌شده از سری ۳۰ روزه:\n${corrLines.join('\n') || '—'}\n\n` +
       `ترتیب تغییر ۳۰ روزه (بیشترین افزایش تا بیشترین کاهش): ${spread.join('، ') || '—'}\n\n` +
@@ -1369,7 +1408,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
     return {
       ok: true,
       input,
-      maxTokens: 1100,
+      maxTokens: 1600,
       followups: ['چرا این شاخص‌ها واگرا شدند؟', 'کدام شاخص در ۳۰ روز بیشترین تغییر را داشت؟'],
     };
   }
@@ -1403,11 +1442,11 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) علت احتمالی آن بر پایهٔ داده‌های دیگر ترمینال و خبرهای ارائه‌شده\n` +
       `۳) اگر خبر هم‌زمان یا مرتبطی در فهرست خبرها هست به آن اشاره کن؛ اگر نیست صریح بگو رویداد خبری هم‌زمانی در فهرست نیست و علت را قطعی نکن\n` +
       `۴) اهمیت آن برای بازار آلومینیوم و آلومینا و یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن؛ عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن؛ عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `ناهنجاری تشخیص‌داده‌شده:\n${anBlock}\n\n` +
       `دادهٔ زندهٔ کل ترمینال:\n${marketAll || '—'}\n\n` +
       `آخرین خبرها (برای یافتن رویداد مرتبط):\n${newsBlock}\n${focusLine}\nپاسخ فارسی:`;
-    return { ok: true, input, maxTokens: 900, followups: ['وضعیت کلی بازار را تحلیل کن', 'وضعیت داده‌های ترمینال را بگو'] };
+    return { ok: true, input, maxTokens: 1600, followups: ['وضعیت کلی بازار را تحلیل کن', 'وضعیت داده‌های ترمینال را بگو'] };
   }
 
   if (task === 'waterfall') {
@@ -1431,13 +1470,13 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) سهم محرک‌های اصلی (مانند آلومینا، برق/انرژی، آند، مالی و پریمیوم) بر پایهٔ همین اعداد؛ کدام‌ها بزرگ‌ترین اثر را دارند\n` +
       `۳) ارتباط این محرک‌ها با وضعیت زندهٔ بازار آلومینیوم، آلومینا و انرژی (از داده‌های زندهٔ ارائه‌شده)\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد همین آبشار و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد همین آبشار و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۸۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `اجزای آبشار حاشیه (USD/t):\n${lines}\n` +
       `${margin !== null ? `حاشیهٔ نهایی ارائه‌شده: ${margin} USD/t\n` : ''}` +
       `${b.note ? `یادداشت ارائه‌شده: ${String(b.note).slice(0, 200)}\n` : ''}\n` +
       `دادهٔ زندهٔ بازار:\n${marketAll || '—'}\n\n` +
       `آخرین خبرها:\n${newsBlock}\n${focusLine}\nپاسخ فارسی:`;
-    return { ok: true, input, maxTokens: 900, followups: ['حساسیت حاشیه را توضیح بده', 'تحلیل یکپارچهٔ بازار را بده'] };
+    return { ok: true, input, maxTokens: 1600, followups: ['حساسیت حاشیه را توضیح بده', 'تحلیل یکپارچهٔ بازار را بده'] };
   }
 
   if (task === 'sensitivity') {
@@ -1461,10 +1500,10 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) چرا همین متغیر بیشترین اثر را دارد (از ساختار هزینه/درآمد مدل حاشیه و اعداد جدول استفاده کن)\n` +
       `۳) بقیهٔ متغیرها را کوتاه مقایسه کن\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد جدول و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد جدول و داده‌های زندهٔ ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `جدول حساسیت حاشیه (USD/t؛ هر سطر یک آزمون جدا):\n${lines}\n\n` +
       `دادهٔ زندهٔ بازار:\n${marketAll || '—'}\n${focusLine}\nپاسخ فارسی:`;
-    return { ok: true, input, maxTokens: 850, followups: ['روایت آبشار حاشیه را بده', 'تحلیل یکپارچهٔ بازار را بده'] };
+    return { ok: true, input, maxTokens: 1600, followups: ['روایت آبشار حاشیه را بده', 'تحلیل یکپارچهٔ بازار را بده'] };
   }
 
   if (task === 'scenario') {
@@ -1492,13 +1531,13 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۲) کدام تغییر ورودی بیشترین اثر را داشت و چرا (با کمک جدول حساسیت ارائه‌شده)\n` +
       `۳) ترکیب آبشار هزینه/درآمد در سناریو چگونه تغییر کرد\n` +
       `۴) یک نکتهٔ کوتاه برای پایش\n` +
-      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد ارائه‌شده استفاده کن. عدد جدید نساز. پاسخ فارسی و حدود ۱۲۰ تا ۱۷۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `ورودی‌های سناریو:\n${inputLines}\n\n` +
       `حاشیهٔ پایه (USD/t): ${marginBase ?? '—'}\nحاشیهٔ سناریو (USD/t): ${marginNew}\n\n` +
       `${breakdown ? `آبشار هزینه/درآمد سناریو:\n${breakdown}\n\n` : ''}` +
       `${sensitivity ? `جدول حساسیت مدل:\n${sensitivity}\n\n` : ''}` +
       `دادهٔ زندهٔ بازار:\n${marketAll || '—'}\n${focusLine}\nپاسخ فارسی:`;
-    return { ok: true, input, maxTokens: 850, followups: ['روایت آبشار حاشیه را بده', 'حساسیت حاشیه را توضیح بده'] };
+    return { ok: true, input, maxTokens: 1600, followups: ['روایت آبشار حاشیه را بده', 'حساسیت حاشیه را توضیح بده'] };
   }
 
   if (task === 'brief') {
@@ -1515,7 +1554,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
       `۳) یک جدول کوچک Markdown با ستون‌های «شاخص | آخرین مقدار | تغییر ${week ? '۷ روزه' : '۷ و ۳۰ روزه'} | منبع» برای مهم‌ترین شاخص‌ها (حداکثر ۶ ردیف)\n` +
       `۴) مهم‌ترین خبرها و پیامد آن‌ها برای بازار (فقط از فهرست خبرها)\n` +
       `۵) موارد نیازمند پایش در ${week ? 'هفتهٔ' : 'روزهای'} پیش رو\n` +
-      `قواعد: فقط از اعداد و خبرهای ارائه‌شده استفاده کن؛ عدد یا خبر جدید نساز. شاخص‌های بدون داده را کوتاه به‌عنوان محدودیت داده ذکر کن. پاسخ فارسی با عنوان‌های بخش‌دار و حدود ۲۰۰ تا ۳۰۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، محدودیت داده، نتیجه» بساز.\n\n` +
+      `قواعد: فقط از اعداد و خبرهای ارائه‌شده استفاده کن؛ عدد یا خبر جدید نساز. پاسخ فارسی با عنوان‌های بخش‌دار و حدود ۲۰۰ تا ۳۰۰ کلمه. توصیهٔ سرمایه‌گذاری نده. پاسخ را با بخش‌های ثابت «تصویر کلی، شواهد، نتیجه» بساز.\n\n` +
       `زمان تولید داده: ${ctx.generatedAt || '—'}\n\n` +
       `داده‌های زندهٔ بازار:\n${marketAll || '—'}\n\n` +
       `شاخص‌های بدون دادهٔ متصل: ${offRows.map((r) => String(r.label || r.key || '—')).join('، ') || '—'}\n` +
@@ -1524,7 +1563,7 @@ export function buildInsightInput(body: AiRequest, ctx: InsightContext): Insight
     return {
       ok: true,
       input,
-      maxTokens: 1300,
+      maxTokens: 1800,
       followups: week ? ['تحلیل یکپارچهٔ بازار را بده', 'ریسک‌های پیشروی هفته چیست؟'] : ['تحلیل یکپارچهٔ بازار را بده', 'مهم‌ترین خبر امروز چیست؟'],
     };
   }

@@ -23,3 +23,103 @@ main.wrap .panel { border-radius:12px; }
   main.wrap > .tabs { overflow:auto; flex-wrap:nowrap; }
   main.wrap > .tabs button { flex:none; }
 }
+
+/* Persian RTL glass system. It skins the existing terminal components; it does not hide or replace them. */
+:root {
+  --alx-glass: color-mix(in srgb, var(--surface) 82%, transparent);
+  --alx-glass-raised: color-mix(in srgb, var(--surface) 94%, transparent);
+  --alx-glass-line: color-mix(in srgb, var(--line) 82%, transparent);
+  --alx-glass-shadow: 0 18px 44px color-mix(in srgb, var(--text) 9%, transparent), 0 2px 8px color-mix(in srgb, var(--text) 5%, transparent);
+  --alx-glass-highlight: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+html { scroll-padding-top: 76px; }
+body { min-height:100vh; background-color:var(--bg); background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 36rem),radial-gradient(ellipse at 96% 20%,color-mix(in srgb,var(--strong) 7%,transparent),transparent 40rem); }
+body > header {
+  background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 90%,#10251e),color-mix(in srgb,var(--accent) 74%,#25453b)) !important;
+  border:0; border-top:4px solid color-mix(in srgb,var(--strong) 62%,#d5d6a1);
+  border-radius:0 0 24px 24px; box-shadow:0 18px 46px #10251b24;
+}
+body > header .wrap { padding-block:clamp(14px,2vw,24px) clamp(20px,2.6vw,34px); }
+body > header .eyebrow { gap:12px; }
+body > header .mast { margin-top:16px; }
+body > header .theme-control { display:inline-flex; align-items:center; gap:7px; padding:4px 9px; border:1px solid #ffffff35; border-radius:999px; background:#ffffff12; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+body > header .theme-control select { border-radius:999px; border-color:#ffffff35; background:#ffffff14; color:inherit; }
+.terminal-agent { border-radius:12px; box-shadow:0 8px 22px #081a142e; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.terminal-agent:hover { transform:translateY(-2px); box-shadow:0 12px 28px #081a1438; }
+#termbar { background:color-mix(in srgb,var(--surface) 86%,#07110e) !important; color:var(--text); border-bottom:1px solid var(--alx-glass-line); box-shadow:0 8px 24px #07140f16; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.tb-row { min-height:44px; }
+.tb-cmd { border-radius:11px; background:color-mix(in srgb,var(--bg) 82%,transparent); border-color:var(--line); }
+.tb-cmd input { color:var(--text); }
+.tb-sets select { border-radius:9px !important; background:var(--surface); color:var(--text); border-color:var(--line); }
+.tb-lights .lt { border-radius:999px; }
+.tb-tape { background:color-mix(in srgb,var(--bg) 88%,transparent); border-color:var(--line); }
+main.wrap { padding-bottom:36px; }
+#stats.stats { gap:12px; margin-block:18px; }
+#stats > .stat,.stat {
+  border:1px solid var(--alx-glass-line); border-inline-start:3px solid var(--c,var(--accent)); border-radius:16px;
+  background:var(--alx-glass); box-shadow:var(--alx-glass-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+#stats > .stat:hover,.stat:hover { transform:translateY(-3px); box-shadow:0 24px 48px color-mix(in srgb,var(--text) 13%,transparent); }
+main.wrap > .tabs,.tabs {
+  position:relative; gap:5px; padding:6px; margin-block:0 16px; border:1px solid var(--alx-glass-line);
+  border-radius:16px; background:var(--alx-glass); box-shadow:0 10px 30px color-mix(in srgb,var(--text) 7%,transparent);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+}
+.tabs button { border:1px solid transparent; border-radius:11px; padding:8px 14px; min-height:40px; font-weight:650; }
+.tabs button.active { box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 24%,transparent); }
+main.wrap .panel,.panel,.workspace,.inspect,.chart,.control {
+  border:1px solid var(--alx-glass-line); border-radius:18px; background:var(--alx-glass);
+  box-shadow:var(--alx-glass-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+main.wrap .panel { padding:clamp(14px,1.5vw,22px); }
+.t-panel.panel { padding:0 !important; }
+.leadcard { border:1px solid var(--alx-glass-line); border-radius:15px; }
+.t-head,.workhead,.lg-toolbar { background:color-mix(in srgb,var(--panel2) 82%,transparent); border-color:var(--alx-glass-line); }
+.t-head { padding:9px 13px; }
+.t-head>b { font-family:Vazirmatn,Atlas,sans-serif; letter-spacing:0; }
+.t-tools button,.t-tools select,.t-tools input,.t-ranges button,.t-foot button { min-height:34px; border-radius:9px !important; }
+.t-badge,.chip,.badge,.tag { border-radius:999px; }
+.t-scroll,.t-chart,.lg-stage,.lg-inspect,.news-list { scrollbar-color:var(--line) transparent; }
+.t-table { font-size:12.5px; }
+.t-table th { font-family:Vazirmatn,Atlas,sans-serif; font-size:11px; }
+.t-table td { padding-block:5px; }
+.t-table tbody tr:hover { box-shadow:inset -3px 0 0 var(--accent); }
+.t-chart { border-radius:12px; }
+.t-tip { border-radius:10px; box-shadow:0 12px 28px #0003; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.t-dlg { border-radius:18px; box-shadow:0 30px 90px #0005; }
+.conn { border-radius:14px; background:var(--alx-glass-raised); }
+.lg-layout { gap:16px; }
+.lg-stage,.lg-inspect,.lg-flow-hud { border-radius:14px; }
+.lg-flow-hud { box-shadow:0 12px 28px #0002; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.news-head-tools input,.nf select,.nf-check,.nf-btn,.news-item { border-radius:12px; }
+.news-filters { border-color:var(--alx-glass-line); }
+.news-item { background:var(--alx-glass-raised); box-shadow:0 4px 14px color-mix(in srgb,var(--text) 4%,transparent); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.news-item:hover { transform:translateY(-1px); box-shadow:0 10px 24px color-mix(in srgb,var(--text) 8%,transparent); }
+#alxF { border-color:var(--alx-glass-line); border-radius:18px; background:var(--alx-glass); box-shadow:var(--alx-glass-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+#alxF .fh { background:color-mix(in srgb,var(--panel2) 72%,transparent); }
+#alxF .rk { border-radius:12px; background:var(--alx-glass-raised); }
+#alxBig .bx { border-radius:20px; }
+:where(button,a,select,input,summary):focus-visible { outline:2px solid var(--focus,var(--accent)); outline-offset:3px; }
+button,select,input,textarea { transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+button:hover { transform:translateY(-1px); }
+button.primary,.tabs .active,.seg-btn[aria-pressed=true] { box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 22%,transparent); }
+html[data-skin=terminal] body { background-image:radial-gradient(ellipse at 5% 0%,#ff9f1c0c,transparent 34rem),radial-gradient(ellipse at 96% 18%,#278f7110,transparent 42rem); }
+html[data-skin=terminal][data-theme=dark] body > header { background:linear-gradient(120deg,#080b0d,#111820 70%,#15130e) !important; border-top-color:var(--accent); }
+html[data-skin=terminal][data-theme=dark] #termbar { background:#080b0dec !important; }
+html[data-skin=terminal] main.wrap .panel,html[data-skin=terminal] .panel,html[data-skin=terminal] .workspace,html[data-skin=terminal] .inspect,html[data-skin=terminal] .chart,html[data-skin=terminal] .control { border-radius:12px; }
+html[data-skin=terminal] #stats > .stat,html[data-skin=terminal] .stat { border-radius:12px; }
+html[data-skin=terminal] .news-item { background:color-mix(in srgb,var(--surface) 92%,transparent); }
+@media (max-width:760px) {
+  body > header { border-radius:0 0 18px 18px; }
+  body > header .mast { align-items:flex-start; flex-direction:column; gap:12px; }
+  #stats.stats { gap:8px; }
+  main.wrap > .tabs { overflow:auto; flex-wrap:nowrap; scrollbar-width:thin; }
+  main.wrap > .tabs button { flex:none; }
+  main.wrap .panel { padding:13px; }
+  .t-panel.panel { padding:0 !important; }
+  .news-head-tools { margin-inline-start:0; width:100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition-duration:0s!important; animation-duration:0s!important; }
+}

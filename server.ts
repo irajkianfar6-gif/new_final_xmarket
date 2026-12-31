@@ -48,6 +48,7 @@ import { chinaPricesPayload } from './src/china-prices.ts';
 import { companyPricesPayload } from './src/company-prices.ts';
 import { formatAnalysisContext, formatChinaPricesContext } from './src/ai-context.ts';
 import { buildEvidencePack } from './src/ai-evidence.ts';
+import { autoResearch, researchQueryFor, type AiSource } from './src/ai-research.ts';
 import {
   researchExtract,
   researchInstrument,
@@ -147,7 +148,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
     return reqToken === token;
   };
 
-  const dashboardPath = path.join(__dirname, 'Aluminium-Terminal-Live-FA.html');
+  const dashboardPath = path.join(__dirname, 'sites/public/index.html');
   const cytoscapePath = path.join(__dirname, 'node_modules/cytoscape/dist/cytoscape.min.js');
   const liveGraphPath = path.join(__dirname, 'public/live-graph.js');
   const rechartsBundlePath = path.join(__dirname, 'public/recharts-metalcharts.js');
@@ -176,7 +177,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
   });
 
   for (const asset of ['agent.html', 'agent.css', 'agent.js', 'terminal-refresh.css', 'Vazirmatn.woff2', 'favicon.ico']) {
-    app.get('/' + asset, (_req, res) => res.sendFile(path.join(__dirname, 'public', asset)));
+    app.get('/' + asset, (_req, res) => res.sendFile(path.join(__dirname, 'sites/public', asset)));
   }
 
   // ALX Insight Engine (additive: /api/analysis/* + WS type "analysis")
@@ -752,17 +753,50 @@ export function createGatewayServer(cfg: GatewayConfig) {
     res.json({ generatedAt: new Date().toISOString(), anomalies: anomaliesForContext(ctx.rows) });
   });
 
-  const aiPrepare = (body: AiRequest): { status: number; error?: string; input?: string; maxTokens?: number; followups?: string[] } => {
+  const aiPrepare = async (
+    body: AiRequest,
+  ): Promise<{ status: number; error?: string; input?: string; maxTokens?: number; followups?: string[]; sources?: AiSource[]; process?: string[] }> => {
     const ctx = aiGatewayContext();
     const rawTask = String(body.task || 'chat').toLowerCase();
+    const process: string[] = ['دریافت داده‌های زندهٔ ترمینال'];
+    let sources: AiSource[] = [];
+    // Automatic web research when platform coverage is thin or the user asks a specific question.
+    try {
+      if (rawTask !== 'translate') {
+        const okRows = ctx.rows.filter((r) => r.status === 'ok').length;
+        const coverage = ctx.rows.length ? okRows / ctx.rows.length : 0;
+        const promptLen = String(body.prompt || '').trim().length;
+        const need = coverage < 0.75 || promptLen >= 4 || rawTask === 'news' || rawTask === 'market' || rawTask === 'brief';
+        if (need) {
+          const fallback = rawTask === 'news' ? 'اخبار بازار آلومینیوم و آلومینا' : 'بازار آلومینیوم و آلومینا';
+          const r = await autoResearch(webIntelEnv(), researchQueryFor(rawTask, String(body.prompt || ''), fallback));
+          if (r.used) {
+            ctx.market = ctx.market + '\n\n' + r.context;
+            ctx.news = ctx.news + '\n\n' + r.context;
+            sources = r.sources;
+            process.push('جستجوی وب' + (r.providers.length ? ' (' + r.providers.join('، ') + ')' : ''));
+          }
+        }
+      }
+    } catch {
+      // research is best-effort; never block the answer
+    }
     if (rawTask === 'explain') {
       const key = String(body.key || body.id || '');
       const row = key ? ctx.rows.find((r) => String(r.key) === key) : undefined;
-      if (!row) return { status: 404, error: 'شاخص انتخاب‌شده در داده‌های زندهٔ ترمینال پیدا نشد.' };
-      if (String(row.status) !== 'ok') return { status: 422, error: 'برای این شاخص دادهٔ زنده‌ای موجود نیست.' };
-      const ex = buildExplainInput(body, row, ctx.rows, new Date().toISOString(), ctx.market, ctx.news);
-      if (!ex.ok || !ex.input) return { status: ex.status || 422, error: ex.error || 'ساخت درخواست توضیح ناموفق بود.' };
-      return { status: 200, input: ex.input, maxTokens: 900, followups: ex.followups || [] };
+      if (row && String(row.status) === 'ok') {
+        const ex = buildExplainInput(body, row, ctx.rows, new Date().toISOString(), ctx.market, ctx.news);
+        if (ex.ok && ex.input) {
+          process.push('تحلیل شاخص و نگارش پاسخ');
+          return { status: 200, input: ex.input, maxTokens: 1500, followups: ex.followups || [], sources, process };
+        }
+      }
+      // No live row for this indicator: answer anyway with a normal reasoned analysis.
+      const nm = key || 'این شاخص';
+      const chatBody = { ...body, task: 'chat', prompt: 'شاخص «' + nm + '» را تحلیل کن؛ وضعیت فعلی، روند، محرک‌ها و پیامد آن برای بازار آلومینیوم و آلومینا را توضیح بده.' };
+      const built = buildAiInput(chatBody, { market: ctx.market, news: ctx.news });
+      process.push('تحلیل و نگارش پاسخ');
+      return { status: 200, input: built.input, maxTokens: built.maxTokens, followups: suggestFollowups(built.task), sources, process };
     }
     if (INSIGHT_TASKS.includes(rawTask)) {
       const ins = buildInsightInput(body, {
@@ -772,11 +806,14 @@ export function createGatewayServer(cfg: GatewayConfig) {
         news: ctx.news,
         anomalies: anomaliesForContext(ctx.rows),
       });
-      if (!ins.ok || !ins.input) return { status: ins.status || 422, error: ins.error || 'ساخت درخواست تحلیل ناموفق بود.' };
-      return { status: 200, input: ins.input, maxTokens: ins.maxTokens || 1000, followups: ins.followups || [] };
+      if (ins.ok && ins.input) {
+        process.push('تحلیل و نگارش پاسخ');
+        return { status: 200, input: ins.input, maxTokens: ins.maxTokens || 1000, followups: ins.followups || [], sources, process };
+      }
     }
     const { input, maxTokens, task } = buildAiInput(body, { market: ctx.market, news: ctx.news });
-    return { status: 200, input, maxTokens, followups: suggestFollowups(task) };
+    process.push('تحلیل و نگارش پاسخ');
+    return { status: 200, input, maxTokens, followups: suggestFollowups(task), sources, process };
   };
 
   app.get('/api/focus', (_req, res) => {
@@ -1093,7 +1130,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
       res.status(sum.status).json(sum.body);
       return;
     }
-    const prep = aiPrepare(body);
+    const prep = await aiPrepare(body);
     if (prep.status !== 200 || !prep.input) {
       res.status(prep.status).json({
         ok: false,
@@ -1122,13 +1159,14 @@ export function createGatewayServer(cfg: GatewayConfig) {
         if (!closed) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
       try {
+        send('stage', { idx: 2, label: 'تحلیل و نگارش پاسخ' });
         const out = await aiRespondStream(aiEnv(), input, maxTokens, (d) => send('delta', { text: d }));
         const ctx3 = aiGatewayContext();
         const okRows3 = ctx3.rows.filter((r) => r.status === 'ok' && Number.isFinite(Number(r.latest))).length;
         const conf3 = ctx3.rows.length ? okRows3 / ctx3.rows.length : 0;
         const confidence3 = conf3 >= 0.7 ? 'high' : conf3 >= 0.4 ? 'medium' : 'low';
         const ds3 = Array.from(new Set(ctx3.rows.map((r) => String(r.src || '')).filter(Boolean))).join(', ') || 'ALX live market rows';
-        if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds3, confidence: confidence3 });
+        if (out.ok) send('done', { ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds3, confidence: confidence3, sources: prep.sources || [], process: prep.process || [] });
         else send('error', { ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error || 'AI request failed' });
       } catch (e) {
         send('error', {
@@ -1149,7 +1187,7 @@ export function createGatewayServer(cfg: GatewayConfig) {
     const confidence = conf >= 0.7 ? 'high' : conf >= 0.4 ? 'medium' : 'low';
     const dataSources = Array.from(new Set(ctx2.rows.map((r) => String(r.src || '')).filter(Boolean)));
     const ds = dataSources.join(', ') || 'ALX live market rows';
-    if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds, confidence });
+    if (out.ok) res.json({ ok: true, model: out.model, provider: out.provider, reply: out.reply, followups, dataSource: ds, confidence, sources: prep.sources || [], process: prep.process || [] });
     else res.status(out.status || 502).json({ ok: false, model: out.model, provider: out.provider, status: out.status, error: out.error, dataSource: ds, confidence });
   });
 
