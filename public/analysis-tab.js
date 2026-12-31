@@ -70,11 +70,13 @@
       const sc = a.units === 'log-return' ? 100 : 1;
       const items = [...a.factors.map((x) => [x.id, x.contrib21 * sc]), ['باقیمانده', (a.resid21 ?? 0) * sc]];
       const mx = Math.max(1e-9, ...items.map((x) => Math.abs(x[1])));
+      const rows = items.map(([k, v]) => {
+        const pct = Math.abs(v) < 1e-9 ? 0 : Math.max(3, Math.min(100, (Math.abs(v) / mx) * 100));
+        const cls = v >= 0 ? 'pos' : 'neg';
+        return `<div class="ax-frow"><span class="ax-flabel" title="${H(k)}">${H(k)}</span><span class="ax-fbar" aria-hidden="true"><i class="${cls}" style="width:${pct.toFixed(1)}%"></i></span><b class="ax-fval num ${cls}">${f(v, 2)}</b></div>`;
+      }).join('');
       return `<div class="ax-card"><h4>سهم عوامل ۲۱روزهٔ ${H(a.target)} <small>R²=${f(a.r2, 2)} · واقعی ${f((a.actual21 ?? NaN) * sc, 2)}${sc === 100 ? '٪' : ''}</small></h4>
-        <svg viewBox="0 0 320 ${items.length * 22 + 6}" width="100%">${items.map(([k, v], i) => {
-          const w = (Math.abs(v) / mx) * 140; const x = v >= 0 ? 160 : 160 - w;
-          return `<text x="2" y="${i * 22 + 16}" font-size="11" fill="currentColor">${H(k)}</text><rect x="${x}" y="${i * 22 + 5}" width="${w}" height="14" fill="${v >= 0 ? '#2e9d6b' : '#d0573c'}"/><text x="${v >= 0 ? x + w + 3 : x - 3}" y="${i * 22 + 16}" font-size="10" text-anchor="${v >= 0 ? 'start' : 'end'}" fill="currentColor">${f(v, 2)}</text>`;
-        }).join('')}<line x1="160" x2="160" y1="0" y2="${items.length * 22 + 6}" stroke="currentColor" stroke-opacity=".4"/></svg><small>${H(a.note)}</small></div>`;
+        <div class="ax-fbars">${rows}</div><small class="ax-note">${H(a.note)}</small></div>`;
     }).join('');
   }
 
@@ -82,16 +84,22 @@
     const fs = S.forecasts.filter((x) => x.id === id).sort((a, b) => a.h - b.h);
     const sig = S.signals.find((x) => x.id === id);
     if (!fs.length) return '';
-    const W = 320, Hh = 170;
+    const W = 420, Hh = 190, L = 54, R = 14, T = 12, B = 28;
     const pts = [{ h: 0, p10: fs[0].spot, p50: fs[0].spot, p90: fs[0].spot }, ...fs];
     const lo = Math.min(...pts.map((p) => p.p10)), hi = Math.max(...pts.map((p) => p.p90));
-    const X = (h) => 30 + (h / fs[fs.length - 1].h) * (W - 40), Y = (v) => 10 + (1 - (v - lo) / (hi - lo || 1)) * (Hh - 30);
-    const band = pts.map((p) => `${X(p.h)},${Y(p.p90)}`).join(' ') + ' ' + [...pts].reverse().map((p) => `${X(p.h)},${Y(p.p10)}`).join(' ');
+    const maxH = fs[fs.length - 1].h || 1;
+    const X = (h) => L + (h / maxH) * (W - L - R);
+    const Y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * (Hh - T - B);
+    const band = pts.map((p) => `${X(p.h).toFixed(1)},${Y(p.p90).toFixed(1)}`).join(' ') + ' ' + [...pts].reverse().map((p) => `${X(p.h).toFixed(1)},${Y(p.p10).toFixed(1)}`).join(' ');
+    const mid = (lo + hi) / 2;
+    const grid = [hi, mid, lo].map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L - 8}" y="${(Y(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" direction="ltr" fill="currentColor" fill-opacity=".62">${f(v, 0)}</text>`).join('');
+    const xl = fs.map((p) => `<text x="${X(p.h).toFixed(1)}" y="${Hh - 8}" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity=".62">${H(p.horizon)}</text>`).join('');
+    const dots = fs.map((p) => `<circle cx="${X(p.h).toFixed(1)}" cy="${Y(p.p50).toFixed(1)}" r="2.4" fill="var(--cb-primary)"/>`).join('');
     return `<div class="ax-card"><h4>نمودار بادبزنی ${H(id)} <small>P10/P50/P90 · ${H(fs[0].unit)}</small></h4>
-      <svg viewBox="0 0 ${W} ${Hh}" width="100%"><polygon points="${band}" fill="#39b6ff" fill-opacity=".18"/>
-      <polyline points="${pts.map((p) => `${X(p.h)},${Y(p.p50)}`).join(' ')}" fill="none" stroke="#39b6ff" stroke-width="2"/>
-      ${fs.map((p) => `<text x="${X(p.h)}" y="${Hh - 4}" font-size="9" text-anchor="middle" fill="currentColor">${H(p.horizon)}</text>`).join('')}
-      <text x="2" y="${Y(hi) + 4}" font-size="9" fill="currentColor">${f(hi, 0)}</text><text x="2" y="${Y(lo)}" font-size="9" fill="currentColor">${f(lo, 0)}</text></svg>
+      <svg class="ax-fan" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="نمودار بادبزنی ${H(id)}">${grid}
+      <polygon points="${band}" fill="var(--cb-primary-2)" fill-opacity=".22"/>
+      <polyline points="${pts.map((p) => `${X(p.h).toFixed(1)},${Y(p.p50).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--cb-primary)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}${xl}</svg>
       <table><tr><th>افق</th><th>P10</th><th>P50</th><th>P90</th><th>اعتماد</th></tr>${fs.map((p) => `<tr><td>${H(p.horizon)}</td><td class="num">${f(p.p10, 0)}</td><td class="num">${f(p.p50, 0)}</td><td class="num">${f(p.p90, 0)}</td><td>${H(p.confidence.level)}</td></tr>`).join('')}</table>${sig ? '' : ''}</div>`;
   }
 
@@ -148,14 +156,83 @@
     });
   }
 
+  function packInsight() {
+    const grid = document.querySelector('#insight .ax-grid');
+    if (!grid) return;
+    // unwrap previous columns so cards are measured flat, then re-pack
+    grid.querySelectorAll(':scope > .ax-cols').forEach((w) => { w.querySelectorAll('.ax-col > .ax-card').forEach((c) => grid.insertBefore(c, w)); w.remove(); });
+    // give very long tables their own scroll area so cards stay balanced
+    grid.querySelectorAll('.ax-card table').forEach((t) => {
+      if (t.parentElement && t.parentElement.classList.contains('ax-scroll')) return;
+      if (t.scrollHeight > 480) { const w = document.createElement('div'); w.className = 'ax-scroll'; t.parentNode.insertBefore(w, t); w.appendChild(t); }
+    });
+    const kids = [...grid.children].filter((k) => k.classList && k.classList.contains('ax-card'));
+    if (!kids.length) return;
+    if (!kids.some((k) => k.getBoundingClientRect().height > 0)) return; // pane hidden: pack again when it becomes visible
+    const groups = []; let cur = [];
+    kids.forEach((k) => {
+      const full = (k.getAttribute('style') || '').includes('1/-1');
+      if (full) { if (cur.length) { groups.push(cur); cur = []; } groups.push([k]); } else cur.push(k);
+    });
+    if (cur.length) groups.push(cur);
+    kids.forEach((k) => k.remove());
+    const balance = (wrap) => {
+      const cards = [...wrap.querySelectorAll('.ax-card')];
+      if (cards.length < 2) return;
+      const hs = new Map(cards.map((el) => [el, Math.ceil(el.getBoundingClientRect().height) || 1]));
+      const items = cards.map((el) => ({ el, h: hs.get(el) })).sort((a, b) => b.h - a.h);
+      const cols = [[], []], tot = [0, 0];
+      items.forEach((it) => { const k = tot[0] <= tot[1] ? 0 : 1; cols[k].push(it); tot[k] += (tot[k] ? 16 : 0) + it.h; });
+      const ch = (list) => list.reduce((s, it, i) => s + it.h + (i ? 16 : 0), 0);
+      let best = Math.abs(ch(cols[0]) - ch(cols[1]));
+      for (let pass = 0; pass < 6 && best > 30; pass++) {
+        let changed = false;
+        for (let i = 0; i < 2; i++) {
+          const j = 1 - i;
+          for (let x = 0; x < cols[i].length; x++) {
+            for (let y = 0; y < cols[j].length; y++) {
+              const A = cols[i].slice(), B = cols[j].slice();
+              [A[x], B[y]] = [B[y], A[x]];
+              const d = Math.abs(ch(A) - ch(B));
+              if (d < best - 1) { cols[i] = A; cols[j] = B; best = d; changed = true; }
+            }
+          }
+        }
+        for (let i = 0; i < 2; i++) {
+          const j = 1 - i;
+          for (let x = 0; x < cols[i].length; x++) {
+            if (cols[i].length < 2) break;
+            const A = cols[i].slice(), B = cols[j].slice();
+            B.push(A.splice(x, 1)[0]);
+            const d = Math.abs(ch(A) - ch(B));
+            if (d < best - 1) { cols[i] = A; cols[j] = B; best = d; changed = true; }
+          }
+        }
+        if (!changed) break;
+      }
+      cols.forEach((c) => c.sort((a, b) => b.h - a.h));
+      wrap.innerHTML = '';
+      cols.forEach((list) => { const col = document.createElement('div'); col.className = 'ax-col'; list.forEach((it) => col.appendChild(it.el)); wrap.appendChild(col); });
+    };
+    groups.forEach((g) => {
+      const full = (g[0].getAttribute('style') || '').includes('1/-1');
+      if (g.length === 1 || full) { g.forEach((el) => grid.appendChild(el)); return; }
+      const wrap = document.createElement('div'); wrap.className = 'ax-cols';
+      const col = document.createElement('div'); col.className = 'ax-col';
+      g.forEach((el) => col.appendChild(el)); wrap.appendChild(col); grid.appendChild(wrap);
+      balance(wrap); // measure at real column width, then balance the two columns
+    });
+  }
+
   function render() {
     const root = $('insight');
     if (!root || !S) return;
     const target = S.trader.sellRef;
     root.innerHTML = `<style>${CSS}</style><div class="ax-bar"><b>تحلیل و چشم‌انداز (ALX Insight Engine ${H(S.version)})</b><button id="axRefresh">بازخوانی</button><small>${H(S.generatedAt)}</small></div>
-      <div class="ax-grid">${summary()}${health()}${calculator()}${heatmap()}
+      <div class="ax-grid">${summary()}${health()}${heatmap()}
       <div class="ax-card" style="grid-column:1/-1"><h4>گراف علّی تعاملی <small>سبز: تأیید پیش‌نگر · آبی: هم‌زمان · قرمز: خلاف انتظار · خط‌چین: فرضیهٔ تأییدنشده</small></h4><div id="axCy" class="ax-cy"></div><div id="axCyInfo"></div></div>
-      ${attribution()}${fan(target)}${fan('LME_3M')}${fan('SHFE_AO')}${scenarios()}${track()}</div>`;
+      ${attribution()}${fan(target)}${fan('LME_3M')}${fan('SHFE_AO')}${calculator()}${scenarios()}${track()}</div>`;
+    packInsight();
     graph();
     $('axRefresh').onclick = () => load(true);
     $('axCalc').onclick = () => {
@@ -172,6 +249,6 @@
 
   // WS push from the existing gateway connection (hook added in the dashboard's ws.onmessage)
   window.ALX_ANALYSIS_ON = (m) => { if (S && m && m.generatedAt && m.generatedAt !== S.generatedAt && !$('insight').hidden) load(); };
-  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-tab="insight"]'); if (b) setTimeout(() => { if (!S) load(); else if (cy) cy.resize(); }, 30); });
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-tab="insight"]'); if (b) setTimeout(() => { if (!S) load(); else if (cy) cy.resize(); packInsight(); }, 60); });
   setInterval(() => { const r = $('insight'); if (r && !r.hidden) load(); }, 120000);
 })();
