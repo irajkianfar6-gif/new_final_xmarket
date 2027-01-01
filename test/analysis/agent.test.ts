@@ -40,8 +40,8 @@ test('SHFE quote outage preserves a valid daily backfill with source and actual 
 test('offer calculation ranks by comparable delivered economics and rejects missing costs', () => {
   const base = { volume:100, sell:1200, premium:-20, local:3e7, irrPerUsd:1e6, other:50, rate:12, shock:10 };
   const offers = [
-    { name:'First', fob:300, freight:100, alpha:2, days:30 },
-    { name:'Second', fob:310, freight:30, alpha:2, days:30 },
+    { name:'First', fob:300, freight:100, alpha:2, days:30, ref:'Supplier quote A-1', issued:'2026-12-01', expires:'2027-01-10' },
+    { name:'Second', fob:310, freight:30, alpha:2, days:30, ref:'Supplier quote B-2', issued:'2026-12-01', expires:'2027-01-10' },
   ];
   const result = compareOffers({ ...base, offers });
   assert.equal(result.fixed, 80);
@@ -50,6 +50,14 @@ test('offer calculation ranks by comparable delivered economics and rejects miss
   assert.ok(Math.abs(result.rows[0].finance - 6.8) < 1e-8);
   assert.ok(Math.abs(result.rows[0].margin - 413.2) < 1e-8);
   assert.ok(Math.abs(result.rows[0].stressed - 293.2) < 1e-8);
+  assert.ok(Math.abs(result.rows[0].cost - 766.8) < 1e-8);
+  assert.ok(Math.abs(result.rows[0].breakEven - 786.8) < 1e-8);
+  assert.ok(Math.abs(result.rows[0].maxFob - 514.5544554455446) < 1e-8);
+  assert.equal(result.rows[0].quote.source, 'Supplier quote B-2');
+  assert.equal(result.calculatedAt, new Date(result.calculatedAt).toISOString());
+  assert.throws(() => compareOffers({ ...base, offers:[{ ...offers[0], expires:'2026-12-30' }] }), /تاریخ پیشنهاد/);
+  assert.throws(() => compareOffers({ ...base, offers:[{ ...offers[0], ref:'simulated demo' }] }), /شبیه‌سازی‌شده/);
+  assert.throws(() => compareOffers({ ...base, offers:[{ ...offers[0], issued:'2026-02-30' }] }), /تاریخ پیشنهاد/);
   assert.throws(() => compareOffers({ ...base, offers:[{ ...offers[0], freight: null }] }), /freight/);
   assert.throws(() => compareOffers({ ...base, offers:[offers[0], offers[0]] }), /یکتا/);
 });

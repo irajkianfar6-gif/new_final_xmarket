@@ -413,7 +413,45 @@ $('export').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+const tehranDay = () => new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Tehran' }).format(new Date());
+async function refreshFob() {
+  const feed = $('fob-feed');
+  $('refresh-fob').disabled = true;
+  feed.textContent = 'در حال دریافت قیمت…';
+  try {
+    const response = await fetch('/api/snapshot', {cache:'no-store', signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error();
+    const quotes = Object.values((await response.json()).AO_FOB_CN || {})
+      .filter(q => /^(CSV|MANUAL|HTTP)(:|$)/i.test(q.src) && Number.isFinite(q.v) && q.v > 0 && Date.parse(q.ts) <= Date.now())
+      .sort((a,b) => Date.parse(b.ts) - Date.parse(a.ts));
+    feed.innerHTML = quotes.map(q => '<p><strong>' + mono(number(q.v) + ' USD/t') + '</strong> · ' +
+      escapeHtml(q.src) + ' · ' + time(q.ts) + ' تهران · ' +
+      (Date.now() - Date.parse(q.ts) > 86400000 ? 'قدیمی‌تر از ۲۴ ساعت؛ نیاز به استعلام مجدد' : 'ثبت‌شده در ۲۴ ساعت گذشته') + '</p>').join('') ||
+      'قیمت مستقیم در دسترس نیست. پیشنهاد معتبر تأمین‌کننده را در فرم زیر وارد کنید.';
+  } catch {
+    feed.textContent = 'ارتباط با درگاه قیمت برقرار نشد. قیمت را از تأمین‌کننده استعلام کنید.';
+  } finally { $('refresh-fob').disabled = false; }
+}
+$('refresh-fob').onclick = refreshFob;
+refreshFob();
+let offerDay = tehranDay();
+setInterval(() => {
+  if (offerDay !== tehranDay()) {
+    offerDay = tehranDay();
+    clearDecision();
+  }
+  if (!document.hidden && !$('refresh-fob').disabled) refreshFob();
+}, 60000);
+
+let revision = 0;
+function clearDecision() {
+  revision++;
+  $('decision').textContent = '';
+  $('offer-result').textContent = '';
+  $('offer-error').hidden = true;
+}
 const fields = [
+  ['target', 'حاشیهٔ هدف (USD/t Al)', '', 0],
   ['volume', 'حجم محصول (تن)', '', .01], ['sell', 'مرجع فروش (USD/t Al)', '', .01],
   ['premium', 'پریمیوم فروش (USD/t Al)', '', -1e9], ['local', 'هزینه‌های ایران (IRR/t Al)', '', 0],
   ['irrPerUsd', 'نرخ تسعیر (IRR/USD)', '', 1], ['other', 'سایر هزینه‌ها (USD/t Al)', '', 0],
@@ -433,16 +471,18 @@ $('use-market').disabled = true;
 $('use-market').addEventListener('click', () => {
   if (Number.isFinite(report?.contract.sell)) {
     $('offer-form').elements.sell.value = report.contract.sell.toFixed(2);
-    $('offer-result').textContent = '';
+    clearDecision();
   }
 });
 function offer(focus) {
   const row = document.createElement('div');
   row.className = 'supplier';
-  row.innerHTML = inputs(offerFields) + '<button type="button" class="remove">حذف پیشنهاد</button>';
+  clearDecision();
+  row.innerHTML = inputs(offerFields) + inputs([['ref','شماره یا منبع پیشنهاد','',null]]) +
+    '<label>تاریخ پیشنهاد<input required name="issued" type="date"></label><label>اعتبار تا<input required name="expires" type="date"></label><button type="button" class="remove">حذف پیشنهاد</button>';
   row.querySelector('.remove').addEventListener('click', () => {
     if ($('suppliers').children.length > 1) row.remove();
-    $('offer-result').textContent = '';
+    clearDecision();
     $('add-offer').disabled = false;
     $('add-offer').focus();
   });
@@ -451,26 +491,59 @@ function offer(focus) {
   if (focus) row.querySelector('input').focus();
 }
 offer(false);
-offer(false);
 $('add-offer').addEventListener('click', () => offer(true));
 
-$('offer-form').addEventListener('input', () => { $('offer-result').textContent = ''; $('offer-error').hidden = true; });
+$('offer-form').addEventListener('input', clearDecision);
+let marketSell = false;
+$('use-market').addEventListener('click', () => { marketSell = true; });
+$('offer-form').elements.sell.addEventListener('input', () => { marketSell = false; });
 $('offer-form').addEventListener('submit', async event => {
   event.preventDefault();
   const read = el => Object.fromEntries([...el.querySelectorAll('input')].map(input =>
     [input.name, input.type === 'number' ? input.valueAsNumber : input.value]));
   const body = { ...read($('assumptions')), offers: [...$('suppliers').children].map(read) };
+  clearDecision();
+  const version = revision;
+  const today = tehranDay();
+  const invalid = body.offers.find(o => !o.ref.trim() || /\b(sim(?:ulated)?|mock|fake|demo|test|estimate|forecast|synthetic)\b|شبیه|آزمایشی|برآورد|پیش.?بینی/i.test(o.ref) || !/^\d{4}-\d{2}-\d{2}$/.test(o.issued) || !/^\d{4}-\d{2}-\d{2}$/.test(o.expires) || o.issued > o.expires || o.issued > today || o.expires < today);
+  if (invalid) {
+    $('offer-error').hidden = false;
+    $('offer-error').textContent = invalid.name + ' · منبع پیشنهاد را وارد کنید و تاریخ صدور و اعتبار را بررسی کنید. پیشنهاد آینده یا منقضی قابل مقایسه نیست.';
+    return;
+  }
   const submit = event.submitter;
   submit.disabled = true;
   $('offer-error').hidden = true;
   try {
     const response = await fetch('/api/agent/offers', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:AbortSignal.timeout(15000) });
     const data = await response.json();
+    if (version !== revision) return;
     if (!response.ok) throw new Error(data.detail || 'پیشنهادها پردازش نشدند.');
+    if (!Array.isArray(data.rows) || !data.rows.length) throw new Error('پاسخ محاسبهٔ پیشنهادها ناقص است.');
+    if (!Number.isFinite(Date.parse(data.calculatedAt)) || data.rows.some(({ quote }) =>
+      !quote?.source || !quote.issued || !quote.expires || !Number.isFinite(Date.parse(quote.capturedAt)))) {
+      throw new Error('اطلاعات ثبت پیشنهادها در پاسخ سرور ناقص است.');
+    }
+    const best = data.rows[0];
+    const quote = best.quote;
+    const factor = quote.alpha * (1 + body.rate / 100 * quote.days / 360);
+    const ceiling = best.maxFob - body.target / factor;
+    const status = best.margin < body.target ? 'حاشیه کمتر از هدف است؛ قیمت خرید یا فروش را بازبینی کنید.' :
+      best.stressed < body.target ? 'حاشیه به هدف می‌رسد، اما با افت فرضی لندن از هدف کمتر می‌شود.' : 'حاشیه در هر دو حالت به هدف می‌رسد.';
+    const metrics = [['حاشیه هر تن آلومینیوم', best.margin], ['حاشیه کل (دلار)', best.total],
+      ['حاشیه پس از افت لندن', best.stressed], ['بهای خرید و حمل هر تن آلومینا', best.landed],
+      ['سقف FOB برای هدف', ceiling > 0 ? Math.floor(ceiling * 100) / 100 : null],
+      ['حداقل مرجع فروش برای هدف', Math.ceil((best.breakEven + body.target) * 100) / 100]];
+    $('decision').innerHTML = '<div class="contract"><h3>بیشترین حاشیه: ' + escapeHtml(best.name) + '</h3><p>' + status + '</p>' +
+      '<p>پیشنهاد تأمین‌کننده · ' + escapeHtml(best.quote.source) + ' · صادرشده ' + mono(best.quote.issued) + ' · معتبر تا ' + mono(best.quote.expires) + ' · ثبت محاسبه ' + time(data.calculatedAt) + ' تهران · فروش: ' +
+      (marketSell ? 'برآورد بازار هنگام انتخاب' : 'ورودی کاربر') + ' · دلار بر تن مگر در حاشیه کل</p>' +
+      '<div class="signal-grid">' + metrics.map(([label,value]) => '<article>' + label + '<br><strong>' + (value === null ? 'ناممکن با قیمت مثبت' : mono(number(value))) + '</strong></article>').join('') + '</div></div>';
+    $('decision').scrollIntoView({block:'nearest'});
     $('offer-result').innerHTML = table(
       ['تأمین‌کننده', 'آلومینای مورد نیاز (تن)', 'هزینهٔ تبدیل (USD/t Al)', 'حاشیه (USD/t Al)', 'حاشیه کل (USD)', 'فروش سربه‌سر (USD/t Al)', 'سقف FOB (USD/t AO)', 'حاشیه با شوک (USD/t Al)'],
-      data.rows.map(r => [escapeHtml(r.name), ...['tonnes','cost','margin','total','breakEven','maxFob','stressed'].map(k => mono(number(r[k])))]));
+      data.rows.map(r => [escapeHtml(r.name) + '<small>' + escapeHtml(r.quote.source) + ' · ' + mono(r.quote.issued) + ' تا ' + mono(r.quote.expires) + ' · ثبت ' + time(r.quote.capturedAt) + '</small>', ...['tonnes','cost','margin','total','breakEven','maxFob','stressed'].map(k => mono(number(r[k])))]));
   } catch(error) {
+    if (version !== revision) return;
     $('offer-error').hidden = false;
     $('offer-error').textContent = error.message;
   } finally {
