@@ -16,7 +16,7 @@
     <div class="frame top-inner">
       <a class="brand" href="/" aria-label="ترمینال ALX"><span class="emblem" aria-hidden="true">Al</span><b dir="ltr">ALX <span>TERMINAL</span></b></a>
       <nav aria-label="پیمایش میز عامل">
-        <a href="#market">بازارها</a><a href="#forecast">پیش‌بینی</a><a href="#offers">خرید و تولید</a><a href="#events">رویدادها</a>
+        <a href="#market">بازارها</a><a href="#forecast">پیش‌بینی</a><a href="#offers">تصمیم بازرگانی</a><a href="#events">رویدادها</a>
       </nav>
       <button type="button" id="theme">پوستهٔ روشن</button>
     </div>
@@ -63,21 +63,28 @@
     </section>
     <section class="panel section" id="offers" aria-labelledby="offer-title">
       <div class="panel-head">
-        <div><h2 id="offer-title">ارزیابی خرید و تولید</h2><p>پیشنهادهای FOB چین را برای یک حجم یکسان از تولید ایران مقایسه کنید.</p></div>
+        <div><h2 id="offer-title">مرکز تصمیم بازرگانی</h2><p>خرید آلومینا از چین · تولید در ایران · فروش بر مبنای لندن</p></div>
       </div>
       <div id="contract" class="contract"></div>
+      <div class="contract">
+        <div class="panel-head"><h3>مرجع خرید آلومینا · FOB چین</h3><button id="refresh-fob" type="button">به‌روزرسانی قیمت</button></div>
+        <div id="fob-feed" aria-live="polite"></div>
+        <p>منبع AO_FOB_CN فقط وقتی نمایش داده می‌شود که درگاه یک رکورد واقعی با منبع CSV، HTTP یا دستی داشته باشد؛ دادهٔ شبیه‌سازی و قیمت شانگهای پیشنهاد تأمین‌کننده نیست. برای پیشنهاد قیمت چین و کرایه تا ایران، سند کتبی و قابل پیگیری را از فروشنده یا کارگزار حمل بگیرید. شاخص‌های Fastmarkets، Argus و S&amp;P Global ممکن است نیازمند مجوز اشتراک باشند؛ نرخ عمومی و مجاز کرایهٔ مسیر ایران در این درگاه موجود نیست. تا وقتی منبع مجاز متصل نشده، قیمت و کرایه را دستی وارد کنید و مرجع سند را نگه دارید.</p>
+      </div>
       <form id="offer-form">
         <fieldset><legend>فرض‌های مشترک قرارداد</legend>
           <div id="assumptions" class="inputs"></div>
           <button type="button" id="use-market">استفاده از برآورد فروش بازار</button>
         </fieldset>
         <fieldset><legend>پیشنهاد تأمین‌کنندگان</legend>
+          <p>قیمت و کرایه را از پیشنهاد کتبی وارد کنید. تاریخ‌ها میلادی و اعتبار تا پایان روز به وقت تهران است. اصالت سند را با فروشنده بررسی کنید.</p>
           <div id="suppliers"></div>
           <button type="button" id="add-offer">افزودن تأمین‌کننده</button>
         </fieldset>
         <div class="form-actions"><button type="submit" class="primary">محاسبه و رتبه‌بندی</button><span>واحد حاشیه و قیمت سربه‌سر، دلار بر تن آلومینیوم است.</span></div>
         <div id="offer-error" role="alert" hidden></div>
       </form>
+      <div id="decision" aria-live="polite"></div>
       <div id="offer-result" class="table-scroll" aria-live="polite"></div>
       <details><summary>روش محاسبه</summary><p>بهای تحویل آلومینا برابر FOB به‌اضافهٔ هزینهٔ تحویل هر تن است. هزینهٔ کل به ازای هر تن آلومینیوم شامل بهای تحویل × نسبت مصرف، هزینهٔ مالی بر آلومینای تحویلی و هزینه‌های تبدیل و جانبی است. حاشیه از قیمت مرجع فروش با تعدیل پریمیوم به‌دست می‌آید. شوک کاهشی فقط به قیمت مرجع فروش اعمال می‌شود. قیمت فروش می‌تواند فرض قراردادی M+1 باشد.</p></details>
     </section>

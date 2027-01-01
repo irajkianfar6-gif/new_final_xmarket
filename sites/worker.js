@@ -3931,7 +3931,15 @@ function amount(row, key2, min = 0, max = 1e9) {
   }
   return value;
 }
-function compareOffers(body) {
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = /* @__PURE__ */ new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function tehranDate(now) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+function compareOffers(body, now = /* @__PURE__ */ new Date()) {
   const input = fields(body);
   const volume = amount(input, "volume", 0.01);
   const sell = amount(input, "sell", 0.01);
@@ -3945,12 +3953,23 @@ function compareOffers(body) {
   if (!Array.isArray(input.offers) || !input.offers.length || input.offers.length > 20) {
     throw new Error("\u0628\u06CC\u0646 \u06CC\u06A9 \u062A\u0627 \u0628\u06CC\u0633\u062A \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F.");
   }
+  const calculatedAt = now.toISOString();
+  const today = tehranDate(now);
   const names = /* @__PURE__ */ new Set();
   const rows = input.offers.map((value) => {
     const row = fields(value);
     const name = typeof row.name === "string" ? row.name.trim() : "";
     if (!name || name.length > 80 || names.has(name)) throw new Error("\u0646\u0627\u0645 \u062A\u0623\u0645\u06CC\u0646\u200C\u06A9\u0646\u0646\u062F\u06AF\u0627\u0646 \u0628\u0627\u06CC\u062F \u0645\u0634\u062E\u0635 \u0648 \u06CC\u06A9\u062A\u0627 \u0628\u0627\u0634\u062F.");
     names.add(name);
+    const source = typeof row.ref === "string" ? row.ref.trim() : "";
+    if (!source || source.length > 160 || /\b(sim(?:ulated)?|mock|fake|demo|test|estimate|forecast|synthetic)\b|شبیه|آزمایشی|برآورد|پیش.?بینی/i.test(source)) {
+      throw new Error("\u0645\u0646\u0628\u0639 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0648\u0627\u0642\u0639\u06CC \u0648 \u0642\u0627\u0628\u0644 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A\u061B \u0628\u0631\u0622\u0648\u0631\u062F \u06CC\u0627 \u062F\u0627\u062F\u0647\u0654 \u0634\u0628\u06CC\u0647\u200C\u0633\u0627\u0632\u06CC\u200C\u0634\u062F\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0641\u0631\u0648\u0634\u0646\u062F\u0647 \u0646\u06CC\u0633\u062A.");
+    }
+    const issued = row.issued;
+    const expires = row.expires;
+    if (!validDate(issued) || !validDate(expires) || issued > expires || issued > today || expires < today) {
+      throw new Error("\u062A\u0627\u0631\u06CC\u062E \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0646\u0627\u0645\u0639\u062A\u0628\u0631\u060C \u0622\u06CC\u0646\u062F\u0647 \u06CC\u0627 \u0645\u0646\u0642\u0636\u06CC \u0627\u0633\u062A.");
+    }
     const fob = amount(row, "fob", 0.01);
     const freight = amount(row, "freight");
     const alpha = amount(row, "alpha", 1, 10);
@@ -3961,6 +3980,7 @@ function compareOffers(body) {
     const margin = sell + premium - cost;
     return {
       name,
+      quote: { name, source, issued, expires, fob, freight, alpha, days, capturedAt: calculatedAt },
       landed,
       tonnes: volume * alpha,
       finance: landed * (factor - alpha),
@@ -3972,7 +3992,7 @@ function compareOffers(body) {
       stressed: margin - sell * shock / 100
     };
   }).sort((a, b) => b.margin - a.margin);
-  return { rows, fixed, spread: rows[0].total - rows[rows.length - 1].total };
+  return { rows, fixed, spread: rows[0].total - rows[rows.length - 1].total, calculatedAt, source: "supplier quotations supplied by user" };
 }
 
 // sites/gateway.ts
