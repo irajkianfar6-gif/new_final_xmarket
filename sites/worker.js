@@ -32896,7 +32896,7 @@ init_inject();
 // src/company-prices-data.ts
 init_inject();
 var COMPANY_PRICES_DATA = {
-  "generatedAt": "2027-01-01T15:16:28.242Z",
+  "generatedAt": "2027-01-02T14:00:25.324Z",
   "method": "Firecrawl/Tavily scrape + numeric candidate extraction (candidates are evidence, not verified prices).",
   "companies": [
     {
@@ -32907,7 +32907,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:14:41.180Z",
+      "extractedAt": "2027-01-02T13:58:01.277Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -32926,7 +32926,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://market.cnal.com/hongqiao/"
       ],
-      "extractedAt": "2027-01-01T15:14:42.080Z",
+      "extractedAt": "2027-01-02T13:58:02.146Z",
       "documents": [
         {
           "url": "https://market.cnal.com/hongqiao",
@@ -32945,7 +32945,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html"
       ],
-      "extractedAt": "2027-01-01T15:14:47.276Z",
+      "extractedAt": "2027-01-02T13:58:42.021Z",
       "documents": [
         {
           "url": "https://www.baotaigroup.com.cn/index/offer/index/catid/1.html",
@@ -32964,7 +32964,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.xinfagroup.com.cn/"
       ],
-      "extractedAt": "2027-01-01T15:15:22.296Z",
+      "extractedAt": "2027-01-02T13:59:22.786Z",
       "documents": [
         {
           "url": "https://www.xinfagroup.com.cn/",
@@ -32985,7 +32985,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://dzxs.easthope.cn/product?cateid=20"
       ],
-      "extractedAt": "2027-01-01T15:15:22.517Z",
+      "extractedAt": "2027-01-02T13:59:23.064Z",
       "documents": [
         {
           "url": "https://dzxs.easthope.cn/product?cateid=20",
@@ -33004,7 +33004,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.nanshan.com.cn/"
       ],
-      "extractedAt": "2027-01-01T15:15:28.240Z",
+      "extractedAt": "2027-01-02T13:59:24.135Z",
       "documents": [
         {
           "url": "https://www.nanshan.com.cn/",
@@ -33023,7 +33023,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.jinjiang-group.com/"
       ],
-      "extractedAt": "2027-01-01T15:16:13.396Z",
+      "extractedAt": "2027-01-02T14:00:10.661Z",
       "documents": [
         {
           "url": "http://www.jinjiang-group.com/",
@@ -33044,7 +33044,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:13.396Z",
+      "extractedAt": "2027-01-02T14:00:10.662Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33063,7 +33063,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://wanjigroup.com/home-prod-cid-42.html"
       ],
-      "extractedAt": "2027-01-01T15:16:13.609Z",
+      "extractedAt": "2027-01-02T14:00:10.862Z",
       "documents": [
         {
           "url": "http://wanjigroup.com/home-prod-cid-42.html",
@@ -33082,7 +33082,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.317Z",
+      "extractedAt": "2027-01-02T14:00:17.263Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33101,7 +33101,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.317Z",
+      "extractedAt": "2027-01-02T14:00:17.264Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33120,7 +33120,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.317Z",
+      "extractedAt": "2027-01-02T14:00:17.264Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33139,7 +33139,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.318Z",
+      "extractedAt": "2027-01-02T14:00:17.265Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33158,7 +33158,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.318Z",
+      "extractedAt": "2027-01-02T14:00:17.265Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33177,7 +33177,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.318Z",
+      "extractedAt": "2027-01-02T14:00:17.265Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33196,7 +33196,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.318Z",
+      "extractedAt": "2027-01-02T14:00:17.265Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33215,7 +33215,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://al.100ppi.com/price/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.319Z",
+      "extractedAt": "2027-01-02T14:00:17.265Z",
       "documents": [
         {
           "url": "https://al.100ppi.com/price",
@@ -33234,7 +33234,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://ldgs.spic.com.cn/"
       ],
-      "extractedAt": "2027-01-01T15:16:20.534Z",
+      "extractedAt": "2027-01-02T14:00:17.679Z",
       "documents": [
         {
           "url": "http://ldgs.spic.com.cn/",
@@ -33253,7 +33253,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.qylyjt.cn/"
       ],
-      "extractedAt": "2027-01-01T15:16:21.641Z",
+      "extractedAt": "2027-01-02T14:00:18.628Z",
       "documents": [
         {
           "url": "http://www.qylyjt.cn/",
@@ -33272,7 +33272,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.joinworld.com/prduct_list.html"
       ],
-      "extractedAt": "2027-01-01T15:16:22.754Z",
+      "extractedAt": "2027-01-02T14:00:19.714Z",
       "documents": [
         {
           "url": "https://www.joinworld.com/prduct_list.html",
@@ -33291,7 +33291,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jlbkjt.com/"
       ],
-      "extractedAt": "2027-01-01T15:16:23.847Z",
+      "extractedAt": "2027-01-02T14:00:20.823Z",
       "documents": [
         {
           "url": "https://www.jlbkjt.com/",
@@ -33310,7 +33310,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jiugang.com/"
       ],
-      "extractedAt": "2027-01-01T15:16:24.891Z",
+      "extractedAt": "2027-01-02T14:00:21.869Z",
       "documents": [
         {
           "url": "https://www.jiugang.com/",
@@ -33329,7 +33329,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://ldgs.spic.com.cn/"
       ],
-      "extractedAt": "2027-01-01T15:16:24.891Z",
+      "extractedAt": "2027-01-02T14:00:21.869Z",
       "documents": [
         {
           "url": "http://ldgs.spic.com.cn/",
@@ -33348,7 +33348,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.jzwfal.com/products_list/2.html"
       ],
-      "extractedAt": "2027-01-01T15:16:26.015Z",
+      "extractedAt": "2027-01-02T14:00:23.021Z",
       "documents": [
         {
           "url": "https://www.jzwfal.com/products_list/2.html",
@@ -33367,7 +33367,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "http://www.gzga.com.cn/cn/industrial/class/380.html"
       ],
-      "extractedAt": "2027-01-01T15:16:27.087Z",
+      "extractedAt": "2027-01-02T14:00:24.062Z",
       "documents": [
         {
           "url": "http://www.gzga.com.cn/cn/industrial/class/380.html",
@@ -33386,7 +33386,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.zfsy.com.cn/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.237Z",
+      "extractedAt": "2027-01-02T14:00:25.318Z",
       "documents": [
         {
           "url": "https://www.zfsy.com.cn/",
@@ -33405,7 +33405,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.237Z",
+      "extractedAt": "2027-01-02T14:00:25.319Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33424,7 +33424,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.237Z",
+      "extractedAt": "2027-01-02T14:00:25.319Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33443,7 +33443,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.238Z",
+      "extractedAt": "2027-01-02T14:00:25.319Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33462,7 +33462,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.238Z",
+      "extractedAt": "2027-01-02T14:00:25.320Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33481,7 +33481,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.320Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33500,7 +33500,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.320Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33519,7 +33519,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.320Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33538,7 +33538,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.320Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33557,7 +33557,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.321Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33576,7 +33576,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.321Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33595,7 +33595,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.239Z",
+      "extractedAt": "2027-01-02T14:00:25.321Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33614,7 +33614,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.321Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33633,7 +33633,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.321Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33652,7 +33652,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.322Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33671,7 +33671,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.322Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33690,7 +33690,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.322Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33709,7 +33709,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.240Z",
+      "extractedAt": "2027-01-02T14:00:25.322Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33728,7 +33728,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.322Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33747,7 +33747,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.323Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33766,7 +33766,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.323Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33785,7 +33785,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.323Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33804,7 +33804,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.323Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33823,7 +33823,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.241Z",
+      "extractedAt": "2027-01-02T14:00:25.323Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33842,7 +33842,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.242Z",
+      "extractedAt": "2027-01-02T14:00:25.324Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
@@ -33861,7 +33861,7 @@ var COMPANY_PRICES_DATA = {
       "sources": [
         "https://www.chalco.com/cpyfw/cpbj/"
       ],
-      "extractedAt": "2027-01-01T15:16:28.242Z",
+      "extractedAt": "2027-01-02T14:00:25.324Z",
       "documents": [
         {
           "url": "https://www.chalco.com/cpyfw/cpbj",
